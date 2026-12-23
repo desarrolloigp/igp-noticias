@@ -1,0 +1,3 @@
+Lee `AGENTS.md` y `specs/README.md` como fuentes compartidas; antes de actuar, identifica o crea la spec pertinente con criterios de aceptación, plan y tareas. Sigue `docs/flujo-spec-driven.md` y consulta el perfil adecuado en `.opencode/agents/`.
+
+Informa al usuario antes de cambios importantes que requieran una decisión o autorización. Actualiza la documentación relacionada y comunica impacto y validaciones al cerrar. No envíes telemetría ni reportes externos sin aprobación explícita. La POC usa runtime Node.js y SQLite local; respeta roles, borradores privados y las restricciones contra conexiones externas o publicación.
