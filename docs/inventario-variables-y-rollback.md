@@ -5,8 +5,8 @@ Documento de referencia de **Spec 010** para `noticias.igpsoluciones.com`. No co
 ## Runtime y arquitectura confirmada (Hostinger)
 - **App:** Next.js 16.5.3 standalone sobre Node.js 24 (`npm run hostinger:build` → `db:migrate` + `next build --webpack`).
 - **Proceso:** LiteSpeed (`lsnode`) apaga el proceso tras 300 s sin tráfico (sin worker residente 24/7; relevante para Spec 012).
-- **Base de datos:** MySQL dedicado `u202082421_fpVR3` (aislado de `u202082421_igp_soluciones` del dominio raíz).
-- **Medios privados:** carpeta persistente fuera de `hbuilds/` (`/home/u202082421/igp-noticias-media`), servidos solo con sesión autorizada.
+- **Base de datos:** MySQL dedicado `u202082421_fpVR3` (producción) y `u202082421_igpstg` (staging `staging-noticias.igpsoluciones.com`), ambos aislados de `u202082421_igp_soluciones`.
+- **Medios privados:** `/home/u202082421/igp-noticias-media` (producción) y `/home/u202082421/igp-noticias-staging-media` (staging), fuera de `hbuilds/`.
 - **Almacenamiento de variables:** `noticias/hbuilds/config/.env`; cambios requieren nuevo build para reflejarse en standalone.
 
 ## Inventario de variables (sin valores secretos)
