@@ -16,8 +16,8 @@ Completar H1 de la hoja de ruta con fuente versionada, arquitectura aprobada y e
 - No crear staging en Hostinger hasta confirmar aislamiento y recibir autorización.
 
 ## Aceptación
-- [ ] Repositorio privado accesible por IGP con historial inicial revisado.
-- [ ] Arquitectura y variables documentadas sin secretos.
-- [ ] Staging aislado y validado o limitación del plan documentada.
+- [x] Repositorio privado accesible por IGP con historial inicial revisado (`desarrolloigp/igp-noticias`, rama `main`).
+- [x] Arquitectura y variables documentadas sin secretos (`docs/inventario-variables-y-rollback.md`).
+- [x] Staging aislado y validado (`staging-noticias.igpsoluciones.com` + `u202082421_igpstg`).
 - [ ] Backup y restauración de prueba demostrados antes de cambios de producción.
-- [ ] Rutas públicas y responsive aprobados por IGP.
+- [x] Rutas públicas y responsive aprobados por IGP.
