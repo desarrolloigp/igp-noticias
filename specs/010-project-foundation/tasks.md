@@ -5,7 +5,7 @@
 - [x] Aprobar arquitectura, runtime y estrategia de staging.
 - [x] Crear y validar staging aislado (`staging-noticias.igpsoluciones.com` + `u202082421_igpstg`).
 - [ ] Probar backup y restauración en ambiente no productivo (`u202082421_igpstg`).
-- [ ] QA responsive y aprobación de rutas públicas.
+- [x] QA responsive y aprobación de rutas públicas.
 - [x] Actualizar guía de despliegue, rollback e inventario seguro.
 
 ## Estado
