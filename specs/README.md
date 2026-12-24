@@ -14,7 +14,7 @@ Consulta la spec que corresponde al alcance pedido; no asumas que una spec imple
 | 008 | [Publicación Hostinger y preparación de base de datos](008-hostinger-publication-and-database-readiness/) | Aprobada para implementación por etapas | Portal de solo lectura en subdominio, MySQL antes de publicar y preservación del dominio raíz; aprovisionamiento y despliegue requieren autorización operativa adicional. |
 | 009 | [Autenticación y CMS en producción](009-production-auth-cms/) | Completa | Habilitación protegida de login, registro, perfiles, roles y borradores privados en `noticias.igpsoluciones.com`, sin referencias visibles a POC. |
 | 010 | [Fundamento reproducible y staging](010-project-foundation/) | Aprobada / en progreso | Versionado privado, arquitectura, staging aislado, respaldo/restauración y QA visual. |
-| 011 | [CMS de noticias y estrategias](011-editorial-cms/) | Propuesta pendiente | Modelos editoriales, estados, revisión humana, medios y auditoría mínima. |
+| 011 | [CMS de noticias y estrategias](011-editorial-cms/) | Aprobada / en implementación | Modelos editoriales, estados, revisión humana, medios y auditoría mínima. |
 | 012 | [Agendamiento y publicación](012-scheduled-publishing/) | Propuesta pendiente | Cron/worker según capacidades comprobadas, zona horaria, idempotencia y reintentos. |
 | 013 | [SEO y descubribilidad](013-seo-discovery/) | Propuesta pendiente | Metadatos, sitemap, robots y JSON-LD solo para contenido público. |
 | 014 | [Avisos a Telegram](014-telegram-notifications/) | Propuesta pendiente | Integración condicionada a bot/canal, secretos y aprobación de mensajes. |

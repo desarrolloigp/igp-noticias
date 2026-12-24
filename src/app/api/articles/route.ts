@@ -1,6 +1,10 @@
 import { hasPermission } from "@/domain/permissions";
-import { managedArticleInputSchema } from "@/domain/managed-article";
-import type { ManagedArticle } from "@/domain/managed-article";
+import {
+  canTransitionArticleStatus,
+  managedArticleInputSchema,
+  validateEditorialReadiness,
+  type ManagedArticle,
+} from "@/domain/managed-article";
 import {
   createManagedArticleWithMedia,
   listManagedArticles,
@@ -37,6 +41,19 @@ export async function POST(request: Request): Promise<Response> {
   if (!parsed.success) {
     return jsonError("Revisa los campos del artículo antes de guardarlo.", 400);
   }
+
+  if (!canTransitionArticleStatus(user.role, "draft", parsed.data.status)) {
+    return jsonError(
+      "Tu rol no permite asignar ese estado editorial.",
+      403,
+    );
+  }
+
+  const readinessError = validateEditorialReadiness(
+    parsed.data,
+    parsed.data.status,
+  );
+  if (readinessError) return jsonError(readinessError, 400);
 
   let article: ManagedArticle;
   try {

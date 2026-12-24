@@ -2,8 +2,18 @@ import { DemoNotice } from "@/components/DemoNotice";
 import { NewsCard } from "@/components/NewsCard";
 import { StrategyCard } from "@/components/StrategyCard";
 import { demoArticle, demoStrategy } from "@/data/demo-content";
+import { NEWS_CATEGORY_LABELS } from "@/domain/news-discovery";
+import { listPublishedArticles } from "@/lib/articles";
 
-export default function HomePage() {
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  const [publishedNews, publishedStrategies] = await Promise.all([
+    listPublishedArticles("news"),
+    listPublishedArticles("strategy"),
+  ]);
+  const hasPublished = publishedNews.length > 0 || publishedStrategies.length > 0;
+
   return (
     <>
       <section className="hero">
@@ -22,7 +32,7 @@ export default function HomePage() {
               Ver estrategias
             </a>
           </div>
-          <DemoNotice />
+          {!hasPublished && <DemoNotice />}
         </div>
       </section>
 
@@ -37,7 +47,36 @@ export default function HomePage() {
           </a>
         </div>
         <div className="card-grid">
-          <NewsCard article={demoArticle} />
+          {publishedNews.length > 0 ? (
+            publishedNews.slice(0, 3).map((article) => (
+              <article className="content-card news-card" key={article.id}>
+                <div aria-hidden="true" className={`card-art card-art-${article.category}`}>
+                  <span>IGP / EDITORIAL</span>
+                  <span className="card-art-monogram">IGP</span>
+                </div>
+                <div className="card-meta">
+                  <span className="category-label">
+                    {NEWS_CATEGORY_LABELS[article.category]}
+                  </span>
+                  {article.asset && <span className="status-tag">{article.asset}</span>}
+                </div>
+                <h3 className="card-title">
+                  <a href={`/news/${article.slug}/`}>{article.title}</a>
+                </h3>
+                <p className="muted">{article.summary}</p>
+                <div className="card-footer">
+                  <span className="muted">
+                    {article.sourceAttribution ?? "Redacción IGP"}
+                  </span>
+                  <a className="text-link" href={`/news/${article.slug}/`}>
+                    Leer artículo <span aria-hidden="true">→</span>
+                  </a>
+                </div>
+              </article>
+            ))
+          ) : (
+            <NewsCard article={demoArticle} />
+          )}
         </div>
       </section>
 
@@ -48,11 +87,29 @@ export default function HomePage() {
             <h2 id="strategy-title">Estrategias</h2>
           </div>
           <a className="text-link" href="/strategies/">
-            Ver estructura
+            Ver todas
           </a>
         </div>
         <div className="card-grid">
-          <StrategyCard strategy={demoStrategy} />
+          {publishedStrategies.length > 0 ? (
+            publishedStrategies.slice(0, 3).map((strategy) => (
+              <article className="content-card" key={strategy.id}>
+                <div className="card-meta">
+                  <span className="status-tag">ESTRATEGIA</span>
+                  <span className="muted">{strategy.asset ?? "Sin activo"}</span>
+                </div>
+                <h3 className="card-title">
+                  <a href={`/strategies/${strategy.slug}/`}>{strategy.title}</a>
+                </h3>
+                <p className="muted">{strategy.summary}</p>
+                <a className="text-link" href={`/strategies/${strategy.slug}/`}>
+                  Ver ficha completa <span aria-hidden="true">→</span>
+                </a>
+              </article>
+            ))
+          ) : (
+            <StrategyCard strategy={demoStrategy} />
+          )}
         </div>
       </section>
     </>

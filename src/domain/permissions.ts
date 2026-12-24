@@ -4,16 +4,25 @@ export type Permission =
   | "article:read"
   | "article:create"
   | "article:update"
+  | "article:submit_review"
+  | "article:publish"
   | "article:delete"
   | "user:manage";
 
 const rolePermissions: Record<UserRole, readonly Permission[]> = {
   reader: ["article:read"],
-  editor: ["article:read", "article:create", "article:update"],
+  editor: [
+    "article:read",
+    "article:create",
+    "article:update",
+    "article:submit_review",
+  ],
   admin: [
     "article:read",
     "article:create",
     "article:update",
+    "article:submit_review",
+    "article:publish",
     "article:delete",
     "user:manage",
   ],

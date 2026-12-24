@@ -1,15 +1,21 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
-import type {
-  ManagedArticle,
-  ManagedArticleInput,
+import {
+  ARTICLE_STATUS_LABELS,
+  articleAuditEntrySchema,
+  editorialContentTypeSchema,
+  editorialStatusSchema,
+  managedArticleInputSchema,
+  type ArticleAuditEntry,
+  type EditorialContentType,
+  type EditorialStatus,
+  type ManagedArticle,
 } from "@/domain/managed-article";
 import { getDatabase, type IGPDatabase } from "@/lib/db";
-import {
-  deleteArticleMedia,
-  reconcileArticleMedia,
-} from "@/lib/media";
+import { deleteArticleMedia, reconcileArticleMedia } from "@/lib/media";
 import { extractEditorialMediaIds } from "@/domain/rich-content";
+
+export type ManagedArticleWriteInput = z.input<typeof managedArticleInputSchema>;
 
 const articleRowSchema = z.object({
   id: z.string(),
@@ -18,6 +24,17 @@ const articleRowSchema = z.object({
   summary: z.string(),
   body: z.string(),
   category: z.enum(["markets", "macro", "options-flow", "strategy"]),
+  content_type: editorialContentTypeSchema.default("news"),
+  status: editorialStatusSchema.default("draft"),
+  asset: z.string().nullable().default(null),
+  source_attribution: z.string().nullable().default(null),
+  entry_zone: z.string().nullable().default(null),
+  target_zone: z.string().nullable().default(null),
+  risk_management: z.string().nullable().default(null),
+  scheduled_for: z.number().nullable().default(null),
+  published_at: z.number().nullable().default(null),
+  approved_by: z.string().nullable().default(null),
+  approved_by_name: z.string().nullable().default(null),
   created_by: z.string().nullable(),
   updated_by: z.string().nullable(),
   created_at: z.number(),
@@ -25,6 +42,30 @@ const articleRowSchema = z.object({
   author_name: z.string().nullable(),
   author_email: z.string().nullable(),
 });
+
+const auditRowSchema = z.object({
+  id: z.string(),
+  article_id: z.string(),
+  actor_id: z.string().nullable(),
+  actor_name: z.string().nullable(),
+  actor_email: z.string().nullable(),
+  action: z.enum(["created", "updated", "status_changed"]),
+  from_status: editorialStatusSchema.nullable(),
+  to_status: editorialStatusSchema,
+  summary: z.string(),
+  created_at: z.number(),
+});
+
+const ARTICLE_SELECT = `
+  SELECT
+    articles.*,
+    author.name AS author_name,
+    author.email AS author_email,
+    approver.name AS approved_by_name
+  FROM articles
+  LEFT JOIN users AS author ON author.id = articles.created_by
+  LEFT JOIN users AS approver ON approver.id = articles.approved_by
+`;
 
 function toManagedArticle(row: unknown): ManagedArticle {
   const article = articleRowSchema.parse(row);
@@ -35,6 +76,20 @@ function toManagedArticle(row: unknown): ManagedArticle {
     summary: article.summary,
     body: article.body,
     category: article.category,
+    contentType: article.content_type,
+    status: article.status,
+    asset: article.asset,
+    sourceAttribution: article.source_attribution,
+    entryZone: article.entry_zone,
+    targetZone: article.target_zone,
+    riskManagement: article.risk_management,
+    scheduledFor: article.scheduled_for
+      ? new Date(article.scheduled_for).toISOString()
+      : null,
+    publishedAt: article.published_at
+      ? new Date(article.published_at).toISOString()
+      : null,
+    approvedByName: article.approved_by_name,
     authorName: article.author_name,
     authorEmail: article.author_email,
     createdAt: new Date(article.created_at).toISOString(),
@@ -42,8 +97,25 @@ function toManagedArticle(row: unknown): ManagedArticle {
   };
 }
 
+function toAuditEntry(row: unknown): ArticleAuditEntry {
+  const entry = auditRowSchema.parse(row);
+  return articleAuditEntrySchema.parse({
+    id: entry.id,
+    articleId: entry.article_id,
+    actorId: entry.actor_id,
+    actorName: entry.actor_name,
+    actorEmail: entry.actor_email,
+    action: entry.action,
+    fromStatus: entry.from_status,
+    toStatus: entry.to_status,
+    summary: entry.summary,
+    createdAt: new Date(entry.created_at).toISOString(),
+  });
+}
+
 async function createUniqueSlug(
   title: string,
+  status: EditorialStatus,
   database: IGPDatabase,
   excludingId?: string,
 ): Promise<string> {
@@ -54,7 +126,7 @@ async function createUniqueSlug(
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "") || "articulo";
-  const base = `borrador-${articleSlug}`;
+  const base = status === "published" ? articleSlug : `borrador-${articleSlug}`;
   let slug = base;
   let suffix = 2;
 
@@ -72,17 +144,80 @@ async function createUniqueSlug(
   }
 }
 
+async function recordArticleAudit(
+  database: IGPDatabase,
+  params: {
+    articleId: string;
+    actorId: string;
+    action: "created" | "updated" | "status_changed";
+    fromStatus: EditorialStatus | null;
+    toStatus: EditorialStatus;
+    summary: string;
+    now: number;
+  },
+): Promise<void> {
+  await database.run(
+    `INSERT INTO article_audit_logs
+       (id, article_id, actor_id, action, from_status, to_status, summary, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    randomUUID(),
+    params.articleId,
+    params.actorId,
+    params.action,
+    params.fromStatus,
+    params.toStatus,
+    params.summary,
+    params.now,
+  );
+}
+
 export async function listManagedArticles(
   database?: IGPDatabase,
 ): Promise<ManagedArticle[]> {
   const db = database ?? (await getDatabase());
-  const rows = await db.all(
-    `SELECT articles.*, users.name AS author_name, users.email AS author_email
-     FROM articles
-     LEFT JOIN users ON users.id = articles.created_by
-     ORDER BY articles.updated_at DESC`,
-  );
+  const rows = await db.all(`${ARTICLE_SELECT} ORDER BY articles.updated_at DESC`);
   return rows.map(toManagedArticle);
+}
+
+export async function listPublishedArticles(
+  contentType?: EditorialContentType,
+  database?: IGPDatabase,
+): Promise<ManagedArticle[]> {
+  const db = database ?? (await getDatabase());
+  const rows = contentType
+    ? await db.all(
+        `${ARTICLE_SELECT}
+         WHERE articles.status = 'published' AND articles.content_type = ?
+         ORDER BY COALESCE(articles.published_at, articles.updated_at) DESC`,
+        contentType,
+      )
+    : await db.all(
+        `${ARTICLE_SELECT}
+         WHERE articles.status = 'published'
+         ORDER BY COALESCE(articles.published_at, articles.updated_at) DESC`,
+      );
+  return rows.map(toManagedArticle);
+}
+
+export async function findPublishedArticleBySlug(
+  slug: string,
+  contentType?: EditorialContentType,
+  database?: IGPDatabase,
+): Promise<ManagedArticle | null> {
+  const db = database ?? (await getDatabase());
+  const row = contentType
+    ? await db.get(
+        `${ARTICLE_SELECT}
+         WHERE articles.slug = ? AND articles.status = 'published' AND articles.content_type = ?`,
+        slug,
+        contentType,
+      )
+    : await db.get(
+        `${ARTICLE_SELECT}
+         WHERE articles.slug = ? AND articles.status = 'published'`,
+        slug,
+      );
+  return row ? toManagedArticle(row) : null;
 }
 
 export async function findManagedArticle(
@@ -90,13 +225,7 @@ export async function findManagedArticle(
   database?: IGPDatabase,
 ): Promise<ManagedArticle | null> {
   const db = database ?? (await getDatabase());
-  const row = await db.get(
-    `SELECT articles.*, users.name AS author_name, users.email AS author_email
-     FROM articles
-     LEFT JOIN users ON users.id = articles.created_by
-     WHERE articles.id = ?`,
-    id,
-  );
+  const row = await db.get(`${ARTICLE_SELECT} WHERE articles.id = ?`, id);
   return row ? toManagedArticle(row) : null;
 }
 
@@ -105,40 +234,81 @@ export async function findManagedArticleBySlug(
   database?: IGPDatabase,
 ): Promise<ManagedArticle | null> {
   const db = database ?? (await getDatabase());
-  const row = await db.get(
-    `SELECT articles.*, users.name AS author_name, users.email AS author_email
-     FROM articles
-     LEFT JOIN users ON users.id = articles.created_by
-     WHERE articles.slug = ?`,
-    slug,
-  );
+  const row = await db.get(`${ARTICLE_SELECT} WHERE articles.slug = ?`, slug);
   return row ? toManagedArticle(row) : null;
 }
 
+export async function listArticleAuditLogs(
+  articleId: string,
+  database?: IGPDatabase,
+): Promise<ArticleAuditEntry[]> {
+  const db = database ?? (await getDatabase());
+  const rows = await db.all(
+    `SELECT
+       article_audit_logs.*,
+       users.name AS actor_name,
+       users.email AS actor_email
+     FROM article_audit_logs
+     LEFT JOIN users ON users.id = article_audit_logs.actor_id
+     WHERE article_audit_logs.article_id = ?
+     ORDER BY article_audit_logs.created_at DESC`,
+    articleId,
+  );
+  return rows.map(toAuditEntry);
+}
+
 export async function createManagedArticle(
-  input: ManagedArticleInput,
+  rawInput: ManagedArticleWriteInput,
   userId: string,
   database?: IGPDatabase,
 ): Promise<ManagedArticle> {
+  const input = managedArticleInputSchema.parse(rawInput);
   const db = database ?? (await getDatabase());
   const id = randomUUID();
   const now = Date.now();
-  const slug = await createUniqueSlug(input.title, db);
+  const slug = await createUniqueSlug(input.title, input.status, db);
+  const scheduledForMs = input.scheduledFor ? Date.parse(input.scheduledFor) : null;
+  const publishedAtMs = input.status === "published" ? now : null;
+  const approvedBy =
+    input.status === "published" || input.status === "scheduled" ? userId : null;
+
   await db.run(
     `INSERT INTO articles
-       (id, slug, title, summary, body, category, created_by, updated_by, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       (id, slug, title, summary, body, category, content_type, status, asset,
+        source_attribution, entry_zone, target_zone, risk_management,
+        scheduled_for, published_at, approved_by, created_by, updated_by, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     id,
     slug,
     input.title,
     input.summary,
     input.body,
     input.category,
+    input.contentType,
+    input.status,
+    input.asset ?? null,
+    input.sourceAttribution ?? null,
+    input.entryZone ?? null,
+    input.targetZone ?? null,
+    input.riskManagement ?? null,
+    scheduledForMs,
+    publishedAtMs,
+    approvedBy,
     userId,
     userId,
     now,
     now,
   );
+
+  await recordArticleAudit(db, {
+    articleId: id,
+    actorId: userId,
+    action: "created",
+    fromStatus: null,
+    toStatus: input.status,
+    summary: `Creado como ${ARTICLE_STATUS_LABELS[input.status].toLowerCase()}.`,
+    now,
+  });
 
   const created = await findManagedArticle(id, db);
   if (!created) throw new Error("No se pudo leer el artículo recién creado.");
@@ -146,7 +316,7 @@ export async function createManagedArticle(
 }
 
 export async function createManagedArticleWithMedia(
-  input: ManagedArticleInput,
+  input: ManagedArticleWriteInput,
   userId: string,
   database?: IGPDatabase,
 ): Promise<ManagedArticle> {
@@ -156,7 +326,7 @@ export async function createManagedArticleWithMedia(
     await reconcileArticleMedia(
       article.id,
       userId,
-      extractEditorialMediaIds(input.body),
+      extractEditorialMediaIds(article.body),
       transaction,
     );
     const saved = await findManagedArticle(article.id, transaction);
@@ -167,34 +337,79 @@ export async function createManagedArticleWithMedia(
 
 export async function updateManagedArticle(
   id: string,
-  input: ManagedArticleInput,
+  rawInput: ManagedArticleWriteInput,
   userId: string,
   database?: IGPDatabase,
 ): Promise<ManagedArticle | null> {
+  const input = managedArticleInputSchema.parse(rawInput);
   const db = database ?? (await getDatabase());
-  if (!(await findManagedArticle(id, db))) return null;
+  const existing = await findManagedArticle(id, db);
+  if (!existing) return null;
+
   const now = Date.now();
-  const slug = await createUniqueSlug(input.title, db, id);
+  const slug = await createUniqueSlug(input.title, input.status, db, id);
+  const scheduledForMs = input.scheduledFor ? Date.parse(input.scheduledFor) : null;
+  const publishedAtMs =
+    input.status === "published"
+      ? existing.publishedAt
+        ? Date.parse(existing.publishedAt)
+        : now
+      : existing.publishedAt
+        ? Date.parse(existing.publishedAt)
+        : null;
+  const statusChanged = existing.status !== input.status;
+  const approvedBy =
+    input.status === "published" || input.status === "scheduled"
+      ? userId
+      : null;
+
   await db.run(
     `UPDATE articles
-     SET slug = ?, title = ?, summary = ?, body = ?, category = ?, updated_by = ?, updated_at = ?
+     SET slug = ?, title = ?, summary = ?, body = ?, category = ?,
+         content_type = ?, status = ?, asset = ?, source_attribution = ?,
+         entry_zone = ?, target_zone = ?, risk_management = ?,
+         scheduled_for = ?, published_at = ?,
+         approved_by = COALESCE(?, approved_by),
+         updated_by = ?, updated_at = ?
      WHERE id = ?`,
     slug,
     input.title,
     input.summary,
     input.body,
     input.category,
+    input.contentType,
+    input.status,
+    input.asset ?? null,
+    input.sourceAttribution ?? null,
+    input.entryZone ?? null,
+    input.targetZone ?? null,
+    input.riskManagement ?? null,
+    scheduledForMs,
+    publishedAtMs,
+    approvedBy,
     userId,
     now,
     id,
   );
+
+  await recordArticleAudit(db, {
+    articleId: id,
+    actorId: userId,
+    action: statusChanged ? "status_changed" : "updated",
+    fromStatus: existing.status,
+    toStatus: input.status,
+    summary: statusChanged
+      ? `Estado cambiado de ${ARTICLE_STATUS_LABELS[existing.status]} a ${ARTICLE_STATUS_LABELS[input.status]}.`
+      : "Contenido y metadatos editoriales actualizados.",
+    now,
+  });
 
   return findManagedArticle(id, db);
 }
 
 export async function updateManagedArticleWithMedia(
   id: string,
-  input: ManagedArticleInput,
+  input: ManagedArticleWriteInput,
   userId: string,
   database?: IGPDatabase,
 ): Promise<ManagedArticle | null> {
@@ -205,7 +420,7 @@ export async function updateManagedArticleWithMedia(
     await reconcileArticleMedia(
       id,
       userId,
-      extractEditorialMediaIds(input.body),
+      extractEditorialMediaIds(article.body),
       transaction,
     );
     const saved = await findManagedArticle(id, transaction);

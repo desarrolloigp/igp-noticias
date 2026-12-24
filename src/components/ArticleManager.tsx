@@ -3,8 +3,16 @@
 import { useState, type FormEvent } from "react";
 import { z } from "zod";
 import {
+  ARTICLE_STATUS_LABELS,
+  CONTENT_TYPE_LABELS,
+  articleAuditEntrySchema,
+  canTransitionArticleStatus,
   managedArticleInputSchema,
   managedArticleSchema,
+  validateEditorialReadiness,
+  type ArticleAuditEntry,
+  type EditorialContentType,
+  type EditorialStatus,
   type ManagedArticle,
   type ManagedArticleInput,
 } from "@/domain/managed-article";
@@ -14,6 +22,10 @@ import { RichTextEditor } from "@/components/RichTextEditor";
 
 const articleResponseSchema = z.object({
   article: managedArticleSchema.optional(),
+  error: z.string().optional(),
+});
+const auditResponseSchema = z.object({
+  entries: z.array(articleAuditEntrySchema).optional(),
   error: z.string().optional(),
 });
 const deleteResponseSchema = z.object({
@@ -32,14 +44,35 @@ const categoryOptions = [
   { value: "strategy", label: "Estrategias" },
 ] as const;
 
+const contentTypeOptions: Array<{ value: EditorialContentType; label: string }> = [
+  { value: "news", label: CONTENT_TYPE_LABELS.news },
+  { value: "strategy", label: CONTENT_TYPE_LABELS.strategy },
+];
+
+const allStatuses: EditorialStatus[] = [
+  "draft",
+  "review",
+  "scheduled",
+  "published",
+  "archived",
+];
+
 const emptyArticle: ManagedArticleInput = {
   title: "",
   summary: "",
   body: "",
   category: "markets",
+  contentType: "news",
+  status: "draft",
+  asset: null,
+  sourceAttribution: null,
+  entryZone: null,
+  targetZone: null,
+  riskManagement: null,
+  scheduledFor: null,
 };
 
-function formatUpdatedAt(value: string): string {
+function formatDateTime(value: string): string {
   return new Intl.DateTimeFormat("es", {
     dateStyle: "medium",
     timeStyle: "short",
@@ -56,11 +89,32 @@ export function ArticleManager({
   const [articles, setArticles] = useState(initialArticles);
   const [draft, setDraft] = useState<ManagedArticleInput>(emptyArticle);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingFromStatus, setEditingFromStatus] =
+    useState<EditorialStatus>("draft");
+  const [auditEntries, setAuditEntries] = useState<ArticleAuditEntry[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [pendingMediaIds, setPendingMediaIds] = useState<string[]>([]);
   const [editorInstance, setEditorInstance] = useState(0);
+
+  const availableStatuses = allStatuses.filter((targetStatus) =>
+    canTransitionArticleStatus(role, editingFromStatus, targetStatus),
+  );
+
+  async function loadAudit(articleId: string) {
+    try {
+      const response = await fetch(`/api/articles/${articleId}/audit/`);
+      if (!response.ok) {
+        setAuditEntries([]);
+        return;
+      }
+      const parsed = auditResponseSchema.safeParse(await response.json());
+      setAuditEntries(parsed.success && parsed.data.entries ? parsed.data.entries : []);
+    } catch {
+      setAuditEntries([]);
+    }
+  }
 
   async function discardTemporaryMedia(mediaIds: string[]): Promise<string[]> {
     const remaining: string[] = [];
@@ -87,6 +141,8 @@ export function ArticleManager({
     setPendingMediaIds(remainingMedia);
     setDraft(emptyArticle);
     setEditingId(null);
+    setEditingFromStatus("draft");
+    setAuditEntries([]);
     setError(
       remainingMedia.length
         ? `El formulario se limpió, pero no se pudieron quitar ${remainingMedia.length} imágenes temporales.`
@@ -103,14 +159,24 @@ export function ArticleManager({
       summary: article.summary,
       body: article.body,
       category: article.category,
+      contentType: article.contentType,
+      status: article.status,
+      asset: article.asset,
+      sourceAttribution: article.sourceAttribution,
+      entryZone: article.entryZone,
+      targetZone: article.targetZone,
+      riskManagement: article.riskManagement,
+      scheduledFor: article.scheduledFor,
     });
     setEditingId(article.id);
+    setEditingFromStatus(article.status);
     setError(
       remainingMedia.length
         ? `No se pudieron quitar ${remainingMedia.length} imágenes temporales.`
         : null,
     );
     setNotice(null);
+    void loadAudit(article.id);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -121,7 +187,16 @@ export function ArticleManager({
 
     const validated = managedArticleInputSchema.safeParse(draft);
     if (!validated.success) {
-      setError("Revisa el titular, la bajada, el texto y la categoría.");
+      setError("Revisa el titular, la bajada, el texto y los campos editoriales.");
+      return;
+    }
+
+    const readinessError = validateEditorialReadiness(
+      validated.data,
+      validated.data.status,
+    );
+    if (readinessError) {
+      setError(readinessError);
       return;
     }
 
@@ -137,7 +212,7 @@ export function ArticleManager({
         },
       );
     } catch {
-      setError("No se pudo conectar con el servidor local.");
+      setError("No se pudo conectar con el servidor.");
       setSubmitting(false);
       return;
     }
@@ -149,7 +224,7 @@ export function ArticleManager({
       return;
     }
     if (!response.ok || !parsed.data.article) {
-      setError(parsed.data.error ?? "No se pudo guardar el artículo.");
+      setError(parsed.data.error ?? "No se pudo guardar el contenido.");
       setSubmitting(false);
       return;
     }
@@ -169,19 +244,21 @@ export function ArticleManager({
     setPendingMediaIds(remainingMedia);
     setNotice(
       remainingMedia.length
-        ? `Borrador guardado; ${remainingMedia.length} imagen(es) temporal(es) no se pudieron limpiar.`
+        ? `Contenido guardado; ${remainingMedia.length} imagen(es) temporal(es) no se pudieron limpiar.`
         : editingId
-          ? "Artículo actualizado."
-          : "Borrador creado.",
+          ? `Actualizado (${ARTICLE_STATUS_LABELS[savedArticle.status]}).`
+          : `Creado (${ARTICLE_STATUS_LABELS[savedArticle.status]}).`,
     );
     setDraft(emptyArticle);
     setEditingId(null);
+    setEditingFromStatus("draft");
+    setAuditEntries([]);
     setEditorInstance((current) => current + 1);
     setSubmitting(false);
   }
 
   async function deleteArticle(article: ManagedArticle) {
-    if (!window.confirm(`¿Eliminar el borrador “${article.title}”?`)) return;
+    if (!window.confirm(`¿Eliminar “${article.title}”?`)) return;
     setError(null);
     setNotice(null);
 
@@ -191,7 +268,7 @@ export function ArticleManager({
         method: "DELETE",
       });
     } catch {
-      setError("No se pudo conectar con el servidor local.");
+      setError("No se pudo conectar con el servidor.");
       return;
     }
 
@@ -209,7 +286,7 @@ export function ArticleManager({
       current.filter((item) => item.id !== article.id),
     );
     if (editingId === article.id) await resetForm();
-    setNotice("Borrador eliminado.");
+    setNotice("Registro eliminado.");
   }
 
   function updateDraft<K extends keyof ManagedArticleInput>(
@@ -222,15 +299,51 @@ export function ArticleManager({
   return (
     <div className="admin-content-grid">
       <section aria-labelledby="article-form-title" className="admin-panel">
-        <p className="eyebrow">{editingId ? "Edición" : "Nuevo contenido"}</p>
+        <p className="eyebrow">{editingId ? "Edición editorial" : "Nuevo contenido"}</p>
         <h2 id="article-form-title">
-          {editingId ? "Editar borrador" : "Crear artículo"}
+          {editingId ? "Editar contenido" : "Crear noticia o estrategia"}
         </h2>
         <p className="muted">
-          Guardar crea un borrador privado. En esta etapa el panel no publica ni
-          distribuye contenido.
+          {role === "admin"
+            ? "Como administrador puedes aprobar y pasar contenido a publicado, programado o archivado."
+            : "Como editor puedes crear borradores y enviarlos a revisión para aprobación de un administrador."}
         </p>
         <form className="article-form" onSubmit={saveArticle}>
+          <label>
+            Tipo de contenido
+            <select
+              onChange={(event) => {
+                const value = event.currentTarget.value as EditorialContentType;
+                updateDraft("contentType", value);
+                if (value === "strategy") updateDraft("category", "strategy");
+              }}
+              value={draft.contentType}
+            >
+              {contentTypeOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Estado editorial
+            <select
+              onChange={(event) =>
+                updateDraft(
+                  "status",
+                  event.currentTarget.value as EditorialStatus,
+                )
+              }
+              value={draft.status}
+            >
+              {availableStatuses.map((statusOption) => (
+                <option key={statusOption} value={statusOption}>
+                  {ARTICLE_STATUS_LABELS[statusOption]}
+                </option>
+              ))}
+            </select>
+          </label>
           <label>
             Titular
             <input
@@ -242,7 +355,7 @@ export function ArticleManager({
             />
           </label>
           <label>
-            Bajada
+            Bajada / Resumen
             <textarea
               maxLength={500}
               minLength={20}
@@ -252,19 +365,6 @@ export function ArticleManager({
               value={draft.summary}
             />
           </label>
-          <div className="rich-editor-field">
-            <span className="field-label">Texto del artículo</span>
-            <RichTextEditor
-              key={`${editingId ?? "new-article"}-${editorInstance}`}
-              onChange={(value) => updateDraft("body", value)}
-              onMediaUpload={(mediaId) =>
-                setPendingMediaIds((current) =>
-                  current.includes(mediaId) ? current : [...current, mediaId],
-                )
-              }
-              value={draft.body}
-            />
-          </div>
           <label>
             Categoría
             <select
@@ -283,6 +383,79 @@ export function ArticleManager({
               ))}
             </select>
           </label>
+          <label>
+            Activo / Ticker (opcional en noticias; obligatorio en estrategias para revisión/publicación)
+            <input
+              maxLength={80}
+              onChange={(event) =>
+                updateDraft("asset", event.target.value || null)
+              }
+              placeholder="Ej. SPY, NVDA, BTC/USD"
+              value={draft.asset ?? ""}
+            />
+          </label>
+          <label>
+            Fuente / Atribución editorial
+            <input
+              maxLength={255}
+              onChange={(event) =>
+                updateDraft("sourceAttribution", event.target.value || null)
+              }
+              placeholder="Ej. Mesa de análisis IGP / Reporte trimestral"
+              value={draft.sourceAttribution ?? ""}
+            />
+          </label>
+          {draft.contentType === "strategy" && (
+            <>
+              <label>
+                Zona de entrada (obligatoria en revisión/publicación)
+                <input
+                  maxLength={255}
+                  onChange={(event) =>
+                    updateDraft("entryZone", event.target.value || null)
+                  }
+                  placeholder="Ej. Consolidación sobre soporte técnico"
+                  value={draft.entryZone ?? ""}
+                />
+              </label>
+              <label>
+                Objetivo (obligatorio en revisión/publicación)
+                <input
+                  maxLength={255}
+                  onChange={(event) =>
+                    updateDraft("targetZone", event.target.value || null)
+                  }
+                  placeholder="Ej. Resistencia primaria / rango superior"
+                  value={draft.targetZone ?? ""}
+                />
+              </label>
+              <label>
+                Gestión de riesgo / Invalidación (obligatoria en revisión/publicación)
+                <textarea
+                  maxLength={1000}
+                  onChange={(event) =>
+                    updateDraft("riskManagement", event.target.value || null)
+                  }
+                  placeholder="Criterios de invalidación, exposición máxima y advertencia informativa."
+                  rows={3}
+                  value={draft.riskManagement ?? ""}
+                />
+              </label>
+            </>
+          )}
+          <div className="rich-editor-field">
+            <span className="field-label">Cuerpo y contexto editorial</span>
+            <RichTextEditor
+              key={`${editingId ?? "new-article"}-${editorInstance}`}
+              onChange={(value) => updateDraft("body", value)}
+              onMediaUpload={(mediaId) =>
+                setPendingMediaIds((current) =>
+                  current.includes(mediaId) ? current : [...current, mediaId],
+                )
+              }
+              value={draft.body}
+            />
+          </div>
           {error && (
             <p className="form-message form-message-error" role="alert">
               {error}
@@ -299,7 +472,7 @@ export function ArticleManager({
                 ? "Guardando..."
                 : editingId
                   ? "Guardar cambios"
-                  : "Crear borrador"}
+                  : "Guardar contenido"}
             </button>
             {editingId && (
               <button
@@ -312,52 +485,80 @@ export function ArticleManager({
             )}
           </div>
         </form>
+
+        {editingId && auditEntries.length > 0 && (
+          <div className="audit-history">
+            <h3>Historial de auditoría</h3>
+            <ul className="admin-record-list">
+              {auditEntries.map((entry) => (
+                <li className="record-meta" key={entry.id}>
+                  <strong>{entry.actorName ?? "Sistema"}</strong> ·{" "}
+                  {formatDateTime(entry.createdAt)} — {entry.summary}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </section>
 
       <section aria-labelledby="article-list-title" className="admin-panel">
-        <p className="eyebrow">Contenido interno</p>
-        <h2 id="article-list-title">Borradores ({articles.length})</h2>
+        <p className="eyebrow">Contenido editorial</p>
+        <h2 id="article-list-title">Registros ({articles.length})</h2>
         {articles.length === 0 ? (
-          <p className="muted">Todavía no hay borradores. Crea el primero.</p>
+          <p className="muted">Todavía no hay contenido editorial. Crea el primero.</p>
         ) : (
           <div className="admin-record-list">
-            {articles.map((article) => (
-              <article className="admin-record" key={article.id}>
-                <div>
-                  <span className="status-tag">BORRADOR</span>
-                  <h3>{article.title}</h3>
-                  <p className="muted">{article.summary}</p>
-                  <p className="record-meta">
-                    Actualizado {formatUpdatedAt(article.updatedAt)}
-                    {article.authorName ? ` · ${article.authorName}` : ""}
-                  </p>
-                </div>
-                <div className="record-actions">
-                  <a
-                    className="text-button"
-                    href={`/news/${article.slug}/`}
-                  >
-                    Ver borrador
-                  </a>
-                  <button
-                    className="text-button"
-                    onClick={() => { void editArticle(article); }}
-                    type="button"
-                  >
-                    Editar
-                  </button>
-                  {role === "admin" && (
-                    <button
-                      className="text-button text-button-danger"
-                      onClick={() => deleteArticle(article)}
-                      type="button"
-                    >
-                      Eliminar
-                    </button>
-                  )}
-                </div>
-              </article>
-            ))}
+            {articles.map((article) => {
+              const canEdit = canTransitionArticleStatus(
+                role,
+                article.status,
+                article.status,
+              );
+              const detailHref =
+                article.contentType === "strategy"
+                  ? `/strategies/${article.slug}/`
+                  : `/news/${article.slug}/`;
+              return (
+                <article className="admin-record" key={article.id}>
+                  <div>
+                    <span className="status-tag">
+                      {CONTENT_TYPE_LABELS[article.contentType].toUpperCase()} ·{" "}
+                      {ARTICLE_STATUS_LABELS[article.status].toUpperCase()}
+                    </span>
+                    <h3>{article.title}</h3>
+                    <p className="muted">{article.summary}</p>
+                    <p className="record-meta">
+                      Actualizado {formatDateTime(article.updatedAt)}
+                      {article.asset ? ` · ${article.asset}` : ""}
+                      {article.authorName ? ` · ${article.authorName}` : ""}
+                    </p>
+                  </div>
+                  <div className="record-actions">
+                    <a className="text-button" href={detailHref}>
+                      {article.status === "published" ? "Ver publicado" : "Vista previa"}
+                    </a>
+                    {canEdit && (
+                      <button
+                        className="text-button"
+                        onClick={() => { void editArticle(article); }}
+                        type="button"
+                      >
+                        Editar
+                      </button>
+                    )}
+                    {role === "admin" && (
+                      <button
+                        className="text-button text-button-danger"
+                        onClick={() => deleteArticle(article)}
+                        type="button"
+                      >
+                        Eliminar
+                      </button>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
           </div>
         )}
       </section>

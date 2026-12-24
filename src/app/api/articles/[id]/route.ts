@@ -1,7 +1,11 @@
 import { z } from "zod";
 import { hasPermission } from "@/domain/permissions";
-import { managedArticleInputSchema } from "@/domain/managed-article";
-import type { ManagedArticle } from "@/domain/managed-article";
+import {
+  canTransitionArticleStatus,
+  managedArticleInputSchema,
+  validateEditorialReadiness,
+  type ManagedArticle,
+} from "@/domain/managed-article";
 import {
   deleteManagedArticle,
   findManagedArticle,
@@ -48,12 +52,30 @@ export async function PATCH(
 
   const { id } = await params;
   if (!idSchema.safeParse(id).success) return jsonError("Artículo no encontrado.", 404);
+  const existing = await findManagedArticle(id);
+  if (!existing) return jsonError("Artículo no encontrado.", 404);
+
   const body = await readJsonBody(request);
   if (!body.ok) return jsonError("El cuerpo JSON no es válido.", 400);
   const parsed = managedArticleInputSchema.safeParse(body.value);
   if (!parsed.success) {
     return jsonError("Revisa los campos del artículo antes de guardarlo.", 400);
   }
+
+  if (
+    !canTransitionArticleStatus(user.role, existing.status, parsed.data.status)
+  ) {
+    return jsonError(
+      "Tu rol no permite realizar esta transición de estado editorial.",
+      403,
+    );
+  }
+
+  const readinessError = validateEditorialReadiness(
+    parsed.data,
+    parsed.data.status,
+  );
+  if (readinessError) return jsonError(readinessError, 400);
 
   let article: ManagedArticle | null;
   try {

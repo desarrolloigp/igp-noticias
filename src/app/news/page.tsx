@@ -2,12 +2,18 @@ import type { Metadata } from "next";
 import { DemoNotice } from "@/components/DemoNotice";
 import { Newsroom } from "@/components/Newsroom";
 import { demoArticles } from "@/data/demo-content";
+import { NEWS_CATEGORY_LABELS } from "@/domain/news-discovery";
+import { listPublishedArticles } from "@/lib/articles";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Noticias",
 };
 
-export default function NewsPage() {
+export default async function NewsPage() {
+  const publishedNews = await listPublishedArticles("news");
+
   return (
     <div className="news-page">
       <section aria-labelledby="newsroom-title" className="newsroom-hero container">
@@ -40,8 +46,41 @@ export default function NewsPage() {
       </section>
 
       <div className="container newsroom-content">
-        <DemoNotice />
-        <Newsroom articles={demoArticles} />
+        {publishedNews.length > 0 ? (
+          <div className="card-grid content-list">
+            {publishedNews.map((article) => (
+              <article className="content-card news-card" key={article.id}>
+                <div aria-hidden="true" className={`card-art card-art-${article.category}`}>
+                  <span>IGP / EDITORIAL</span>
+                  <span className="card-art-monogram">IGP</span>
+                </div>
+                <div className="card-meta">
+                  <span className="category-label">
+                    {NEWS_CATEGORY_LABELS[article.category]}
+                  </span>
+                  {article.asset && <span className="status-tag">{article.asset}</span>}
+                </div>
+                <h2 className="card-title">
+                  <a href={`/news/${article.slug}/`}>{article.title}</a>
+                </h2>
+                <p className="muted">{article.summary}</p>
+                <div className="card-footer">
+                  <span className="muted">
+                    {article.sourceAttribution ?? "Redacción IGP"}
+                  </span>
+                  <a className="text-link" href={`/news/${article.slug}/`}>
+                    Leer artículo <span aria-hidden="true">→</span>
+                  </a>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <>
+            <DemoNotice />
+            <Newsroom articles={demoArticles} />
+          </>
+        )}
       </div>
     </div>
   );

@@ -1,10 +1,14 @@
 import { notFound } from "next/navigation";
 import { DemoNotice } from "@/components/DemoNotice";
 import { RichArticleBody } from "@/components/RichArticleBody";
+import { ARTICLE_STATUS_LABELS } from "@/domain/managed-article";
 import { NEWS_CATEGORY_LABELS } from "@/domain/news-discovery";
 import { demoArticles } from "@/data/demo-content";
 import { hasPermission } from "@/domain/permissions";
-import { findManagedArticleBySlug } from "@/lib/articles";
+import {
+  findManagedArticleBySlug,
+  findPublishedArticleBySlug,
+} from "@/lib/articles";
 import { getCurrentUser } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
@@ -15,8 +19,62 @@ export default async function NewsDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const demoArticle = demoArticles.find((item) => item.slug === slug);
 
+  const publishedArticle = await findPublishedArticleBySlug(slug, "news");
+  if (publishedArticle) {
+    return (
+      <article className="page-shell container article-shell">
+        <a className="article-back-link" href="/news/">
+          ← Volver al centro editorial
+        </a>
+        <p className="eyebrow">
+          {NEWS_CATEGORY_LABELS[publishedArticle.category]}
+          {publishedArticle.asset ? ` · ${publishedArticle.asset}` : ""}
+        </p>
+        <h1>{publishedArticle.title}</h1>
+        <p className="page-intro">{publishedArticle.summary}</p>
+        <div className="article-byline">
+          <span>
+            Publicado:{" "}
+            {new Date(
+              publishedArticle.publishedAt ?? publishedArticle.updatedAt,
+            ).toLocaleString("es")}
+          </span>
+          {publishedArticle.authorName && (
+            <span>Autor: {publishedArticle.authorName}</span>
+          )}
+          {publishedArticle.approvedByName && (
+            <span>Aprobado por: {publishedArticle.approvedByName}</span>
+          )}
+        </div>
+        <div className="article-content">
+          <RichArticleBody body={publishedArticle.body} />
+          <dl className="source-details">
+            <div>
+              <dt>Fuente / Atribución</dt>
+              <dd>{publishedArticle.sourceAttribution ?? "Redacción IGP"}</dd>
+            </div>
+            {publishedArticle.asset && (
+              <div>
+                <dt>Activo</dt>
+                <dd>{publishedArticle.asset}</dd>
+              </div>
+            )}
+            <div>
+              <dt>Revisión</dt>
+              <dd>Aprobado editorialmente por equipo IGP</dd>
+            </div>
+          </dl>
+          <p className="disclaimer">
+            Contenido informativo. No constituye asesoría financiera,
+            recomendación de inversión ni garantía de rentabilidad.
+          </p>
+        </div>
+      </article>
+    );
+  }
+
+  const demoArticle = demoArticles.find((item) => item.slug === slug);
   if (demoArticle) {
     return (
       <article className="page-shell container article-shell">
@@ -54,8 +112,8 @@ export default async function NewsDetailPage({
             </div>
           </dl>
           <p className="disclaimer">
-            La información financiera publicada en una versión futura será
-            informativa y no constituirá una recomendación de inversión.
+            La información financiera publicada es informativa y no constituye
+            una recomendación de inversión.
           </p>
         </div>
       </article>
@@ -72,16 +130,20 @@ export default async function NewsDetailPage({
       <a className="article-back-link" href="/admin/articles/">
         ← Volver al panel editorial
       </a>
-      <p className="eyebrow">{NEWS_CATEGORY_LABELS[article.category]} · BORRADOR PRIVADO</p>
+      <p className="eyebrow">
+        {NEWS_CATEGORY_LABELS[article.category]} · VISTA PREVIA PRIVADA
+      </p>
       <h1>{article.title}</h1>
       <p className="page-intro">{article.summary}</p>
       <div className="article-byline">
-        <span className="status-tag">BORRADOR · NO PUBLICADO</span>
+        <span className="status-tag">
+          {ARTICLE_STATUS_LABELS[article.status].toUpperCase()} · NO PUBLICADO
+        </span>
         <span>Autor: {article.authorName ?? "No disponible"}</span>
         <span>Última edición: {new Date(article.updatedAt).toLocaleString("es")}</span>
       </div>
       <div className="article-content">
-        <h2>Contenido del borrador</h2>
+        <h2>Contenido editorial</h2>
         <RichArticleBody body={article.body} />
         <dl className="source-details">
           <div>
@@ -90,11 +152,11 @@ export default async function NewsDetailPage({
           </div>
           <div>
             <dt>Estado</dt>
-            <dd>Borrador sin publicación ni distribución</dd>
+            <dd>{ARTICLE_STATUS_LABELS[article.status]}</dd>
           </div>
           <div>
-            <dt>Edición</dt>
-            <dd>Requiere revisión editorial humana antes de cualquier uso público</dd>
+            <dt>Atribución</dt>
+            <dd>{article.sourceAttribution ?? "Sin atribución registrada"}</dd>
           </div>
         </dl>
       </div>

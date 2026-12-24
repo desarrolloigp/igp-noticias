@@ -74,10 +74,31 @@ const schema = `
     summary TEXT NOT NULL,
     body TEXT NOT NULL,
     category TEXT NOT NULL CHECK (category IN ('markets', 'macro', 'options-flow', 'strategy')),
+    content_type TEXT NOT NULL DEFAULT 'news' CHECK (content_type IN ('news', 'strategy')),
+    status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'review', 'scheduled', 'published', 'archived')),
+    asset TEXT,
+    source_attribution TEXT,
+    entry_zone TEXT,
+    target_zone TEXT,
+    risk_management TEXT,
+    scheduled_for INTEGER,
+    published_at INTEGER,
+    approved_by TEXT REFERENCES users(id) ON DELETE SET NULL,
     created_by TEXT REFERENCES users(id) ON DELETE SET NULL,
     updated_by TEXT REFERENCES users(id) ON DELETE SET NULL,
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS article_audit_logs (
+    id TEXT PRIMARY KEY NOT NULL,
+    article_id TEXT NOT NULL REFERENCES articles(id) ON DELETE CASCADE,
+    actor_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+    action TEXT NOT NULL CHECK (action IN ('created', 'updated', 'status_changed')),
+    from_status TEXT CHECK (from_status IN ('draft', 'review', 'scheduled', 'published', 'archived')),
+    to_status TEXT NOT NULL CHECK (to_status IN ('draft', 'review', 'scheduled', 'published', 'archived')),
+    summary TEXT NOT NULL,
+    created_at INTEGER NOT NULL
   );
 
   CREATE TABLE IF NOT EXISTS login_attempts (
@@ -89,6 +110,7 @@ const schema = `
 
   CREATE INDEX IF NOT EXISTS sessions_expiration_idx ON sessions(expires_at);
   CREATE INDEX IF NOT EXISTS articles_updated_idx ON articles(updated_at DESC);
+  CREATE INDEX IF NOT EXISTS article_audit_article_idx ON article_audit_logs(article_id, created_at DESC);
   CREATE INDEX IF NOT EXISTS media_owner_purpose_idx ON media(owner_id, purpose);
   CREATE INDEX IF NOT EXISTS media_article_idx ON media(article_id);
 `;
@@ -218,6 +240,30 @@ export function createDatabase(databasePath: string): SqliteDatabase {
       "ALTER TABLE users ADD COLUMN avatar_media_id TEXT REFERENCES media(id) ON DELETE SET NULL",
     );
   }
+  const articleColumns = z
+    .array(z.object({ name: z.string() }))
+    .parse(database.prepare("PRAGMA table_info(articles)").all());
+  const existingArticleCols = new Set(articleColumns.map((column) => column.name));
+  const articleMigrations: Array<[string, string]> = [
+    ["content_type", "ALTER TABLE articles ADD COLUMN content_type TEXT NOT NULL DEFAULT 'news' CHECK (content_type IN ('news', 'strategy'))"],
+    ["status", "ALTER TABLE articles ADD COLUMN status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'review', 'scheduled', 'published', 'archived'))"],
+    ["asset", "ALTER TABLE articles ADD COLUMN asset TEXT"],
+    ["source_attribution", "ALTER TABLE articles ADD COLUMN source_attribution TEXT"],
+    ["entry_zone", "ALTER TABLE articles ADD COLUMN entry_zone TEXT"],
+    ["target_zone", "ALTER TABLE articles ADD COLUMN target_zone TEXT"],
+    ["risk_management", "ALTER TABLE articles ADD COLUMN risk_management TEXT"],
+    ["scheduled_for", "ALTER TABLE articles ADD COLUMN scheduled_for INTEGER"],
+    ["published_at", "ALTER TABLE articles ADD COLUMN published_at INTEGER"],
+    ["approved_by", "ALTER TABLE articles ADD COLUMN approved_by TEXT REFERENCES users(id) ON DELETE SET NULL"],
+  ];
+  for (const [colName, sql] of articleMigrations) {
+    if (!existingArticleCols.has(colName)) {
+      database.exec(sql);
+    }
+  }
+  database.exec(
+    "CREATE INDEX IF NOT EXISTS articles_public_idx ON articles(content_type, status, published_at DESC);",
+  );
   return new SqliteDatabase(database);
 }
 

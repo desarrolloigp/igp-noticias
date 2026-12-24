@@ -16,10 +16,10 @@ export default async function AdminArticlesPage() {
         ← Volver al panel
       </a>
       <p className="eyebrow">Gestión de contenido</p>
-      <h1>Artículos</h1>
+      <h1>Noticias y estrategias</h1>
       <p className="page-intro">
-        Los cambios se guardan como borradores privados. En esta etapa el panel
-        no publica ni distribuye contenido automáticamente.
+        Crea y revisa noticias o fichas de estrategia con auditoría de cambios.
+        Solo un administrador puede aprobar y publicar contenido en el portal.
       </p>
       <ArticleManager
         initialArticles={articles}

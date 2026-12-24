@@ -1,14 +1,14 @@
 # 011 — CMS de noticias y estrategias
-Estado: propuesta pendiente de aprobación.
+Estado: aprobada y en implementación (2026-12-23).
 
 ## Objetivo
 Completar H2 con contenido editorial estructurado y ciclo de revisión para noticias y estrategias.
 
 ## Alcance
-- Separar noticia y estrategia; estrategia incluye activo, entrada, objetivo, gestión de riesgo y contexto.
-- Añadir estados borrador, revisión, programado, publicado y archivado, con historial mínimo de cambios.
-- Clasificación por activo/categoría; medios con alt, atribución y almacenamiento seguro.
-- Mantener autorización reader/editor/admin existente y publicar solo por aprobación humana.
+- Separar noticia (`news`) y estrategia (`strategy`); estrategia incluye activo, zona de entrada, objetivo, gestión de riesgo y atribución (opcionales en borrador; obligatorios al pasar a revisión/programado/publicado).
+- Añadir estados `draft`, `review`, `scheduled`, `published` y `archived`, con historial de auditoría (`article_audit_logs`).
+- RBAC: `editor` crea/edita y envía a `review`; solo `admin` aprueba y pasa a `scheduled`, `published` o `archived`.
+- Mostrar contenido `published` en `/`, `/news/` y `/strategies/`; borradores siguen privados y el contenido demo solo aparece como respaldo si no hay publicaciones.
 
 ## Fuera de alcance
 - Ingesta automática con publicación, señales financieras, recomendaciones o promesas de rentabilidad.
