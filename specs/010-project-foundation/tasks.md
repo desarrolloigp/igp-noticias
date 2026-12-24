@@ -1,6 +1,6 @@
 # Tareas — Spec 010
 
-- [ ] Confirmar propiedad y permisos del repositorio privado (Git local `main` inicializado; falta URL remota).
+- [ ] Confirmar propiedad y permisos del repositorio privado (`origin` enlazado a `desarrolloigp/igp-noticias`; falta primer `push`).
 - [x] Inspeccionar secretos/datos locales antes de versionar.
 - [x] Aprobar arquitectura, runtime y estrategia de staging.
 - [x] Crear y validar staging aislado (`staging-noticias.igpsoluciones.com` + `u202082421_igpstg`).
