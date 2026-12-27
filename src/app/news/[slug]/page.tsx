@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { DemoNotice } from "@/components/DemoNotice";
 import { RichArticleBody } from "@/components/RichArticleBody";
+import { TelegramChannelBanner } from "@/components/TelegramChannelBanner";
 import { ARTICLE_STATUS_LABELS } from "@/domain/managed-article";
 import { NEWS_CATEGORY_LABELS } from "@/domain/news-discovery";
 import { demoArticles } from "@/data/demo-content";
@@ -69,6 +70,7 @@ export default async function NewsDetailPage({
             Contenido informativo. No constituye asesoría financiera,
             recomendación de inversión ni garantía de rentabilidad.
           </p>
+          <TelegramChannelBanner />
         </div>
       </article>
     );

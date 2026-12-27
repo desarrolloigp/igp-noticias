@@ -15,7 +15,7 @@
     "db:migrate": "tsx scripts/migrate-db.ts",
     "docs:check": "node scripts/check-markdown-length.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/domain.test.ts tests/auth.test.ts tests/public-mode.test.ts tests/editorial-cms.test.ts"
+    "test": "tsx --test tests/domain.test.ts tests/auth.test.ts tests/public-mode.test.ts tests/editorial-cms.test.ts tests/email-auth-and-agent-ready.test.ts"
   },
   "dependencies": {
     "@tiptap/extension-image": "^3.35.2",

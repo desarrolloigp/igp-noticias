@@ -12,14 +12,13 @@ export function NewsCard({ article }: { article: NewsArticle }) {
         <span className="category-label">
           {NEWS_CATEGORY_LABELS[article.category]}
         </span>
-        <span className="status-tag">DEMO</span>
       </div>
       <h3 className="card-title">
         <a href={`/news/${article.slug}/`}>{article.title}</a>
       </h3>
       <p className="muted">{article.summary}</p>
       <div className="card-footer">
-        <span className="muted">Fuente no conectada</span>
+        <span className="muted">Redacción IGP</span>
         <a className="text-link" href={`/news/${article.slug}/`}>
           Leer artículo <span aria-hidden="true">→</span>
         </a>

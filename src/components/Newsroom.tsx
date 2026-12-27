@@ -36,8 +36,7 @@ export function Newsroom({ articles }: { articles: NewsArticle[] }) {
           <p className="eyebrow">Explora el centro editorial</p>
           <h2 id="news-list-title">Noticias y contexto</h2>
           <p className="muted newsroom-description">
-            Búsqueda y filtros locales para probar la experiencia. Las piezas
-            son ejemplos, no noticias actuales.
+            Búsqueda y filtros editoriales por categoría y palabra clave.
           </p>
         </div>
         <label className="news-search">
@@ -97,8 +96,7 @@ export function Newsroom({ articles }: { articles: NewsArticle[] }) {
 
       <div aria-live="polite" className="results-summary" role="status">
         <span>
-          {results.length} {results.length === 1 ? "pieza" : "piezas"} de
-          demostración
+          {results.length} {results.length === 1 ? "artículo" : "artículos"}
         </span>
         {hasFilters && (
           <button className="clear-filters" onClick={clearFilters} type="button">
@@ -112,12 +110,12 @@ export function Newsroom({ articles }: { articles: NewsArticle[] }) {
           <article className="featured-story">
             <div className="featured-story-copy">
               <div className="card-meta">
-                <span className="status-tag">LECTURA DESTACADA · DEMO</span>
+                <span className="status-tag">LECTURA DESTACADA</span>
                 <span className="category-label">
                   {NEWS_CATEGORY_LABELS[featuredArticle.category]}
                 </span>
               </div>
-              <p className="featured-kicker">CONTENIDO ILUSTRATIVO</p>
+              <p className="featured-kicker">CENTRO EDITORIAL IGP</p>
               <h3 className="featured-title">
                 <a href={`/news/${featuredArticle.slug}/`}>
                   {featuredArticle.title}
@@ -125,7 +123,7 @@ export function Newsroom({ articles }: { articles: NewsArticle[] }) {
               </h3>
               <p className="featured-summary">{featuredArticle.summary}</p>
               <div className="featured-story-footer">
-                <span>Fuente no conectada · Sin revisión editorial</span>
+                <span>Redacción IGP · Revisión editorial</span>
                 <a
                   className="text-link"
                   href={`/news/${featuredArticle.slug}/`}
@@ -164,7 +162,7 @@ export function Newsroom({ articles }: { articles: NewsArticle[] }) {
           <h3>No encontramos piezas con esos filtros</h3>
           <p>Prueba otra palabra o vuelve a ver todas las categorías.</p>
           <button className="button button-secondary" onClick={clearFilters} type="button">
-            Ver todas las noticias demo
+            Ver todas las noticias
           </button>
         </div>
       )}

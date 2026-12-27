@@ -4,7 +4,7 @@ export function StrategyCard({ strategy }: { strategy: Strategy }) {
   return (
     <article className="content-card">
       <div className="card-meta">
-        <span className="status-tag">DEMO · NO OPERATIVA</span>
+        <span className="status-tag">ESTRATEGIA</span>
         <span className="muted">{strategy.asset}</span>
       </div>
       <h2 className="card-title">

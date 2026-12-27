@@ -10,14 +10,14 @@ export const NEWS_CATEGORY_FILTERS: ReadonlyArray<{
   { value: "all", label: "Todas" },
   { value: "markets", label: "Mercados" },
   { value: "macro", label: "Macroeconomía" },
-  { value: "options-flow", label: "Flujo de opciones" },
+  { value: "options-flow", label: "Educación" },
   { value: "strategy", label: "Estrategias" },
 ];
 
 export const NEWS_CATEGORY_LABELS: Record<NewsArticle["category"], string> = {
   markets: "Mercados",
   macro: "Macroeconomía",
-  "options-flow": "Flujo de opciones",
+  "options-flow": "Educación",
   strategy: "Estrategias",
 };
 

@@ -11,7 +11,10 @@ import {
 import { detectEditorialImageMime } from "../src/domain/media";
 import { filterNewsArticles } from "../src/domain/news-discovery";
 import { demoArticles } from "../src/data/demo-content";
-import { normalizeTelegramMessage } from "../src/domain/telegram-ingestion";
+import {
+  normalizeTelegramMessage,
+  stripBreakFlowDetected,
+} from "../src/domain/telegram-ingestion";
 
 const capturedAt = "2026-12-17T18:00:00Z";
 const sourceMessage = {
@@ -98,9 +101,20 @@ test("no permite programar contenido demo o sin aprobación editorial", () => {
   assert.equal(result.success, false);
 });
 
-test("filtra noticias demo por categoría y palabra clave", () => {
+test("suprime únicamente 'break flow detected' en mensajes de Telegram", () => {
+  assert.equal(
+    stripBreakFlowDetected("Break Flow Detected\nSPY supera resistencia clave en 600."),
+    "SPY supera resistencia clave en 600.",
+  );
+  assert.equal(
+    stripBreakFlowDetected("Alerta: break flow detected en NVDA tras cierre"),
+    "Alerta: en NVDA tras cierre",
+  );
+});
+
+test("filtra noticias por categoría Educación y palabra clave", () => {
   const results = filterNewsArticles(demoArticles, {
-    query: "opciones",
+    query: "educación",
     category: "options-flow",
     sort: "editorial",
   });

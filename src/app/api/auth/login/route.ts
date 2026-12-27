@@ -1,5 +1,7 @@
 import { loginInputSchema } from "@/domain/auth";
+import { isUserEmailVerified } from "@/lib/auth-tokens";
 import { jsonError, readJsonBody } from "@/lib/http";
+import { isEmailVerificationRequired } from "@/lib/mailer";
 import { createSession, hasSameOrigin } from "@/lib/session";
 import { isPublicReadOnlyMode } from "@/lib/public-mode";
 import {
@@ -44,6 +46,13 @@ export async function POST(request: Request): Promise<Response> {
       );
     }
     return jsonError("Correo o contraseña incorrectos.", 401);
+  }
+
+  if (isEmailVerificationRequired() && !(await isUserEmailVerified(user.id))) {
+    return jsonError(
+      "Debes confirmar tu correo electrónico antes de iniciar sesión.",
+      403,
+    );
   }
 
   await clearLoginFailures(email);

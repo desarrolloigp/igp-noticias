@@ -46,13 +46,21 @@ export type NormalizedTelegramMessage =
       rawText: "";
     };
 
+export function stripBreakFlowDetected(text: string): string {
+  return text
+    .replace(/break\s+flow\s+detected/gi, "")
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
 export function normalizeTelegramMessage(
   input: TelegramSourceMessage,
   capturedAt: string,
 ): NormalizedTelegramMessage {
   const message = telegramSourceMessageSchema.parse(input);
   const capturedTimestamp = timestampSchema.parse(capturedAt);
-  const rawText = message.text?.trim() ?? "";
+  const rawText = message.text ? stripBreakFlowDetected(message.text) : "";
   const source = {
     platform: "telegram" as const,
     sourceName: message.sourceName,

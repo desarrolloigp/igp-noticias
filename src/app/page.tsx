@@ -1,6 +1,7 @@
 import { DemoNotice } from "@/components/DemoNotice";
 import { NewsCard } from "@/components/NewsCard";
 import { StrategyCard } from "@/components/StrategyCard";
+import { TelegramChannelBanner } from "@/components/TelegramChannelBanner";
 import { demoArticle, demoStrategy } from "@/data/demo-content";
 import { NEWS_CATEGORY_LABELS } from "@/domain/news-discovery";
 import { listPublishedArticles } from "@/lib/articles";
@@ -33,6 +34,7 @@ export default async function HomePage() {
             </a>
           </div>
           {!hasPublished && <DemoNotice />}
+          <TelegramChannelBanner />
         </div>
       </section>
 

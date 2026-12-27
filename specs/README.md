@@ -16,9 +16,11 @@ Consulta la spec que corresponde al alcance pedido; no asumas que una spec imple
 | 010 | [Fundamento reproducible y staging](010-project-foundation/) | Aprobada / en progreso | Versionado privado, arquitectura, staging aislado, respaldo/restauración y QA visual. |
 | 011 | [CMS de noticias y estrategias](011-editorial-cms/) | Aprobada / en implementación | Modelos editoriales, estados, revisión humana, medios y auditoría mínima. |
 | 012 | [Agendamiento y publicación](012-scheduled-publishing/) | Propuesta pendiente | Cron/worker según capacidades comprobadas, zona horaria, idempotencia y reintentos. |
-| 013 | [SEO y descubribilidad](013-seo-discovery/) | Propuesta pendiente | Metadatos, sitemap, robots y JSON-LD solo para contenido público. |
-| 014 | [Avisos a Telegram](014-telegram-notifications/) | Propuesta pendiente | Integración condicionada a bot/canal, secretos y aprobación de mensajes. |
+| 013 | [SEO y Agent-Ready Web](013-seo-discovery/) | Implementada en local | Metadatos, sitemap, robots (`Content-Signal`), JSON-LD, `llms.txt`, WebMCP y server-card. |
+| 014 | [Avisos a Telegram](014-telegram-notifications/) | Aprobada (Fase C — al último) | Flujo n8n/Telegram sin `"break flow detected"` y banner de canal; ejecutar al final. |
 | 015 | [CTA contextual de WhatsApp](015-whatsapp-cta/) | Propuesta pendiente | Enlace prellenado; sin envío automático ni número no aprobado. |
 | 016 | [Operación y Go-Live](016-operations-go-live/) | Propuesta pendiente | Monitoreo, restauración, rollback, capacitación y aceptación de lanzamiento. |
+| 017 | [Verificación de correo y recuperación](017-email-auth-verification-recovery/) | Aprobada / en progreso (Fase A) | Toggle de contraseña, consentimiento legal, verificación SMTP y recuperación de contraseña. |
+| 018 | [Integración dominio raíz y staging](018-root-domain-integration-and-staging-cleanup/) | Aprobada / pendiente respaldo (Fase B) | Respaldo e integración `/news` en `igpsoluciones.com`, `"Educación"`, `noticias` como staging y retiro de `staging-noticias`. |
 
 Cada spec enlaza sus requisitos/diseños complementarios. Para capacidades nuevas, crea carpeta con el siguiente ID, `spec.md`, `plan.md`, `tasks.md` y entrada en este índice; actualiza spec/tareas antes de cambiar una capacidad existente.

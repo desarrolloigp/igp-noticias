@@ -9,12 +9,20 @@ export function SiteFooter() {
             verificación editorial.
           </p>
         </div>
-        <nav aria-label="Enlaces legales" className="footer-nav">
-          <a href="/privacy/">Privacidad</a>
-          <a href="/terms/">Términos</a>
+        <nav aria-label="Enlaces institucionales y legales" className="footer-nav">
+          <a href="/about/">Acerca de IGP</a>
+          <a href="/contact/">Contacto</a>
+          <a href="https://igpsoluciones.com/privacy/" rel="noopener noreferrer">
+            Privacidad
+          </a>
+          <a href="https://igpsoluciones.com/terms/" rel="noopener noreferrer">
+            Términos
+          </a>
+          <a href="/llms.txt">llms.txt</a>
         </nav>
         <p className="footer-note">
-          Prototipo Hito 1 · Fuentes e integraciones reales aún no conectadas.
+          IGP Soluciones · Portal editorial oficial. Contenido informativo; no
+          constituye recomendación de inversión.
         </p>
       </div>
     </footer>

@@ -40,7 +40,7 @@ const mediaDeleteResponseSchema = z.object({
 const categoryOptions = [
   { value: "markets", label: "Mercados" },
   { value: "macro", label: "Macroeconomía" },
-  { value: "options-flow", label: "Flujo de opciones" },
+  { value: "options-flow", label: "Educación" },
   { value: "strategy", label: "Estrategias" },
 ] as const;
 

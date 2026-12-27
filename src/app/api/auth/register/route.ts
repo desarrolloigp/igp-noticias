@@ -1,5 +1,14 @@
 import { registrationInputSchema } from "@/domain/auth";
+import {
+  EMAIL_VERIFY_TTL_MS,
+  issueAuthToken,
+  markUserEmailVerified,
+} from "@/lib/auth-tokens";
 import { readJsonBody, jsonError } from "@/lib/http";
+import {
+  isEmailVerificationRequired,
+  sendVerificationEmail,
+} from "@/lib/mailer";
 import { createReaderAccount } from "@/lib/users";
 import { createSession, hasSameOrigin } from "@/lib/session";
 import { isPublicReadOnlyMode } from "@/lib/public-mode";
@@ -42,6 +51,25 @@ export async function POST(request: Request): Promise<Response> {
     throw error;
   }
 
+  if (isEmailVerificationRequired()) {
+    const token = await issueAuthToken(
+      user.id,
+      "verify_email",
+      EMAIL_VERIFY_TTL_MS,
+    );
+    await sendVerificationEmail(user.email, user.name, token);
+    return Response.json(
+      {
+        user,
+        verificationRequired: true,
+        message:
+          "Cuenta creada. Revisa tu correo electrónico para confirmar tu cuenta antes de iniciar sesión.",
+      },
+      { status: 201 },
+    );
+  }
+
+  await markUserEmailVerified(user.id);
   await createSession(user.id);
   return Response.json({ user }, { status: 201 });
 }

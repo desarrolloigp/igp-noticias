@@ -57,7 +57,17 @@ const schema = `
     password_hash TEXT NOT NULL,
     role TEXT NOT NULL CHECK (role IN ('reader', 'editor', 'admin')),
     created_at INTEGER NOT NULL,
-    avatar_media_id TEXT REFERENCES media(id) ON DELETE SET NULL
+    avatar_media_id TEXT REFERENCES media(id) ON DELETE SET NULL,
+    email_verified_at INTEGER
+  );
+
+  CREATE TABLE IF NOT EXISTS auth_tokens (
+    token_hash TEXT PRIMARY KEY NOT NULL,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    purpose TEXT NOT NULL CHECK (purpose IN ('verify_email', 'reset_password')),
+    expires_at INTEGER NOT NULL,
+    used_at INTEGER,
+    created_at INTEGER NOT NULL
   );
 
   CREATE TABLE IF NOT EXISTS sessions (
@@ -240,6 +250,15 @@ export function createDatabase(databasePath: string): SqliteDatabase {
       "ALTER TABLE users ADD COLUMN avatar_media_id TEXT REFERENCES media(id) ON DELETE SET NULL",
     );
   }
+  if (!userColumns.some((column) => column.name === "email_verified_at")) {
+    database.exec("ALTER TABLE users ADD COLUMN email_verified_at INTEGER");
+    database.exec(
+      "UPDATE users SET email_verified_at = created_at WHERE email_verified_at IS NULL",
+    );
+  }
+  database.exec(
+    "CREATE INDEX IF NOT EXISTS auth_tokens_user_purpose_idx ON auth_tokens(user_id, purpose);",
+  );
   const articleColumns = z
     .array(z.object({ name: z.string() }))
     .parse(database.prepare("PRAGMA table_info(articles)").all());
