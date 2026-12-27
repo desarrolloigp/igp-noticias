@@ -28,12 +28,14 @@ export default async function StrategyDetailPage({
   if (publishedStrategy) {
     return (
       <article className="page-shell container article-shell">
-        <a className="article-back-link" href="/strategies/">
-          ← Volver a estrategias
-        </a>
-        <p className="eyebrow">
+        <div>
+          <a className="article-back-link" href="/strategies/">
+            ← Volver a estrategias
+          </a>
+        </div>
+        <div className="igp-news-kicker">
           Estrategias{publishedStrategy.asset ? ` · ${publishedStrategy.asset}` : ""}
-        </p>
+        </div>
         <h1>{publishedStrategy.title}</h1>
         <p className="page-intro">{publishedStrategy.summary}</p>
         <div className="article-byline">
@@ -84,7 +86,12 @@ export default async function StrategyDetailPage({
   if (slug === demoStrategy.slug) {
     return (
       <article className="page-shell container article-shell">
-        <p className="eyebrow">Estrategias · Ejemplo ilustrativo</p>
+        <div>
+          <a className="article-back-link" href="/strategies/">
+            ← Volver a estrategias
+          </a>
+        </div>
+        <div className="igp-news-kicker">Estrategias · Ejemplo ilustrativo</div>
         <h1>{demoStrategy.title}</h1>
         <p className="page-intro">{demoStrategy.summary}</p>
         <DemoNotice />
@@ -124,10 +131,12 @@ export default async function StrategyDetailPage({
 
   return (
     <article className="page-shell container article-shell">
-      <a className="article-back-link" href="/admin/articles/">
-        ← Volver al panel editorial
-      </a>
-      <p className="eyebrow">Estrategias · VISTA PREVIA PRIVADA</p>
+      <div>
+        <a className="article-back-link" href="/admin/articles/">
+          ← Volver al panel editorial
+        </a>
+      </div>
+      <div className="igp-news-kicker">Estrategias · VISTA PREVIA PRIVADA</div>
       <h1>{previewStrategy.title}</h1>
       <p className="page-intro">{previewStrategy.summary}</p>
       <div className="article-byline">

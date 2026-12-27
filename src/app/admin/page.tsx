@@ -12,8 +12,10 @@ export default async function AdminPage() {
 
   return (
     <section className="page-shell container admin-shell">
-      <p className="eyebrow">Espacio privado · IGP Noticias</p>
-      <h1>Panel editorial</h1>
+      <div className="igp-news-kicker">Espacio privado · IGP Soluciones</div>
+      <h1>
+        Panel <span className="igp-gold-text">Editorial</span>
+      </h1>
       <p className="page-intro">
         Hola, {user.name}. Tu rol actual es{" "}
         <strong>{user.role === "admin" ? "administrador" : user.role === "editor" ? "editor" : "lector"}</strong>.

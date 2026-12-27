@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { DemoNotice } from "@/components/DemoNotice";
 import { Newsroom } from "@/components/Newsroom";
+import { TelegramChannelBanner } from "@/components/TelegramChannelBanner";
 import { demoArticles } from "@/data/demo-content";
 import { NEWS_CATEGORY_LABELS } from "@/domain/news-discovery";
 import { listPublishedArticles } from "@/lib/articles";
@@ -15,60 +15,53 @@ export default async function NewsPage() {
   const publishedNews = await listPublishedArticles("news");
 
   return (
-    <div className="news-page">
-      <section aria-labelledby="newsroom-title" className="newsroom-hero container">
-        <div className="newsroom-hero-copy">
-          <p className="eyebrow">Centro editorial IGP</p>
-          <h1 id="newsroom-title">
-            Información con origen. Contexto para leerla.
-          </h1>
-          <p className="newsroom-hero-intro">
-            Un espacio para noticias y análisis financiero con trazabilidad de
-            fuente y revisión editorial humana.
-          </p>
-          <div className="newsroom-principles">
-            <span>Fuente identificable</span>
-            <span>Revisión humana</span>
-            <span>Sin señales de operación</span>
-          </div>
-        </div>
-        <div aria-hidden="true" className="newsroom-hero-art">
-          <div className="hero-art-grid" />
-          <div className="hero-art-orbit hero-art-orbit-one" />
-          <div className="hero-art-orbit hero-art-orbit-two" />
-          <div className="hero-art-monogram">IGP</div>
-          <div className="hero-art-caption">
-            <span>NOTICIAS</span>
-            <span>CON CRITERIO</span>
-          </div>
-          <span className="hero-art-index">INNOVACIÓN EN GESTIÓN PATRIMONIAL</span>
+    <div className="igp-news-page">
+      <div aria-hidden="true" className="igp-ambient-glow" />
+
+      <section aria-labelledby="newsroom-title" className="igp-news-hero container">
+        <a className="igp-back-pill" href="/">
+          ← Volver al inicio
+        </a>
+        <div className="igp-news-badge">✦ Centro Editorial · IGP Soluciones</div>
+        <h1 className="igp-news-h1" id="newsroom-title">
+          Novedades y análisis{" "}
+          <span className="igp-gradient-gold">IGP Noticias</span>
+        </h1>
+        <p className="igp-news-lead">
+          Información financiera, macroeconomía, educación y contexto de mercado
+          con trazabilidad de fuente y revisión editorial humana.
+        </p>
+        <div className="igp-news-pills">
+          <span className="igp-marquee-pill">🔎 Fuente identificable</span>
+          <span className="igp-marquee-pill">✅ Revisión humana</span>
+          <span className="igp-marquee-pill">📊 Mercados &amp; Educación</span>
         </div>
       </section>
 
-      <div className="container newsroom-content">
+      <div className="container igp-news-body">
+        <div className="igp-telegram-wrap" style={{ marginBottom: "2rem" }}>
+          <TelegramChannelBanner />
+        </div>
+
         {publishedNews.length > 0 ? (
-          <div className="card-grid content-list">
+          <div className="igp-editorial-grid">
             {publishedNews.map((article) => (
-              <article className="content-card news-card" key={article.id}>
-                <div aria-hidden="true" className={`card-art card-art-${article.category}`}>
-                  <span>IGP / EDITORIAL</span>
-                  <span className="card-art-monogram">IGP</span>
-                </div>
-                <div className="card-meta">
-                  <span className="category-label">
+              <article className="igp-dark-card" key={article.id}>
+                <div className="igp-dark-card-meta">
+                  <span className="igp-pill-aqua">
                     {NEWS_CATEGORY_LABELS[article.category]}
                   </span>
-                  {article.asset && <span className="status-tag">{article.asset}</span>}
+                  {article.asset && (
+                    <span className="igp-pill-purple">{article.asset}</span>
+                  )}
                 </div>
-                <h2 className="card-title">
+                <h2 className="igp-card-heading">
                   <a href={`/news/${article.slug}/`}>{article.title}</a>
                 </h2>
-                <p className="muted">{article.summary}</p>
-                <div className="card-footer">
-                  <span className="muted">
-                    {article.sourceAttribution ?? "Redacción IGP"}
-                  </span>
-                  <a className="text-link" href={`/news/${article.slug}/`}>
+                <p className="igp-muted">{article.summary}</p>
+                <div className="igp-dark-card-foot">
+                  <span>{article.sourceAttribution ?? "Redacción IGP"}</span>
+                  <a href={`/news/${article.slug}/`}>
                     Leer artículo <span aria-hidden="true">→</span>
                   </a>
                 </div>
@@ -76,10 +69,7 @@ export default async function NewsPage() {
             ))}
           </div>
         ) : (
-          <>
-            <DemoNotice />
-            <Newsroom articles={demoArticles} />
-          </>
+          <Newsroom articles={demoArticles} />
         )}
       </div>
     </div>

@@ -12,11 +12,15 @@ export default async function AdminUsersPage() {
 
   return (
     <section className="page-shell container admin-shell">
-      <a className="article-back-link" href="/admin/">
-        ← Volver al panel
-      </a>
-      <p className="eyebrow">Control de acceso</p>
-      <h1>Usuarios y roles</h1>
+      <div>
+        <a className="article-back-link" href="/admin/">
+          ← Volver al panel
+        </a>
+      </div>
+      <div className="igp-news-kicker">Control de acceso</div>
+      <h1>
+        Usuarios y <span className="igp-gold-text">Roles</span>
+      </h1>
       <p className="page-intro">
         Las cuentas abiertas empiezan como lectores. Asigna permisos editoriales
         solo a personas autorizadas.

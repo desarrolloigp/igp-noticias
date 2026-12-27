@@ -15,8 +15,10 @@ export default async function StrategiesPage() {
 
   return (
     <section className="page-shell container">
-      <p className="eyebrow">Contexto y gestión de riesgo</p>
-      <h1>Estrategias</h1>
+      <div className="igp-news-kicker">Contexto y gestión de riesgo</div>
+      <h1>
+        Estrategias <span className="igp-gold-text">IGP</span>
+      </h1>
       <p className="page-intro">
         Fichas estructuradas con activo, zona de entrada, objetivo y gestión de
         riesgo. Contenido informativo; no constituye una orden de operación.

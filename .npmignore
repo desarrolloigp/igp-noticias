@@ -9,4 +9,7 @@ data/*.sqlite
 data/*.sqlite-*
 data/editorial-media/
 *.log
+*.zip
+*.tar.gz
+backup-pagina-igp/
 tsconfig.tsbuildinfo

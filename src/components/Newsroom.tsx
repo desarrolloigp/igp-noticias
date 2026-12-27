@@ -30,31 +30,33 @@ export function Newsroom({ articles }: { articles: NewsArticle[] }) {
   }
 
   return (
-    <section aria-labelledby="news-list-title" className="section newsroom-listing">
-      <div className="newsroom-toolbar">
+    <section aria-labelledby="news-list-title" className="igp-newsroom">
+      <div className="igp-newsroom-toolbar">
         <div>
-          <p className="eyebrow">Explora el centro editorial</p>
-          <h2 id="news-list-title">Noticias y contexto</h2>
-          <p className="muted newsroom-description">
-            Búsqueda y filtros editoriales por categoría y palabra clave.
+          <h2 className="igp-newsroom-title" id="news-list-title">
+            Explora el <span className="igp-gradient-gold">centro editorial</span>
+          </h2>
+          <p className="igp-muted">
+            Filtra por categoría o busca por palabra clave.
           </p>
         </div>
-        <label className="news-search">
-          <span>Buscar por palabra clave</span>
+        <label className="igp-search-box">
+          <span className="sr-only">Buscar por palabra clave</span>
           <input
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Ej. opciones, fuente, macro"
+            placeholder="Buscar noticias, educación, macro..."
             type="search"
             value={query}
           />
-          <span aria-hidden="true" className="search-mark">
-            /
-          </span>
         </label>
       </div>
 
-      <div className="newsroom-filters">
-        <div aria-label="Filtrar noticias por categoría" className="category-filters" role="group">
+      <div className="igp-filter-bar">
+        <div
+          aria-label="Filtrar noticias por categoría"
+          className="igp-filter-chips"
+          role="group"
+        >
           {NEWS_CATEGORY_FILTERS.map((filter) => {
             const count =
               filter.value === "all"
@@ -65,18 +67,23 @@ export function Newsroom({ articles }: { articles: NewsArticle[] }) {
             return (
               <button
                 aria-pressed={category === filter.value}
-                className={`filter-chip${category === filter.value ? " is-active" : ""}`}
+                className={
+                  category === filter.value
+                    ? "igp-filter-pill is-active"
+                    : "igp-filter-pill"
+                }
                 key={filter.value}
                 onClick={() => setCategory(filter.value)}
                 type="button"
               >
-                {filter.label}
-                <span>{count}</span>
+                <span>{filter.label}</span>
+                <span className="igp-filter-count">{count}</span>
               </button>
             );
           })}
         </div>
-        <label className="sort-control">
+
+        <label className="igp-sort-box">
           <span>Ordenar</span>
           <select
             onChange={(event) =>
@@ -94,12 +101,16 @@ export function Newsroom({ articles }: { articles: NewsArticle[] }) {
         </label>
       </div>
 
-      <div aria-live="polite" className="results-summary" role="status">
-        <span>
+      <div aria-live="polite" className="igp-results-bar" role="status">
+        <span className="igp-muted">
           {results.length} {results.length === 1 ? "artículo" : "artículos"}
         </span>
         {hasFilters && (
-          <button className="clear-filters" onClick={clearFilters} type="button">
+          <button
+            className="igp-clear-btn"
+            onClick={clearFilters}
+            type="button"
+          >
             Limpiar filtros
           </button>
         )}
@@ -107,47 +118,32 @@ export function Newsroom({ articles }: { articles: NewsArticle[] }) {
 
       {featuredArticle ? (
         <>
-          <article className="featured-story">
-            <div className="featured-story-copy">
-              <div className="card-meta">
-                <span className="status-tag">LECTURA DESTACADA</span>
-                <span className="category-label">
-                  {NEWS_CATEGORY_LABELS[featuredArticle.category]}
-                </span>
-              </div>
-              <p className="featured-kicker">CENTRO EDITORIAL IGP</p>
-              <h3 className="featured-title">
-                <a href={`/news/${featuredArticle.slug}/`}>
-                  {featuredArticle.title}
-                </a>
-              </h3>
-              <p className="featured-summary">{featuredArticle.summary}</p>
-              <div className="featured-story-footer">
-                <span>Redacción IGP · Revisión editorial</span>
-                <a
-                  className="text-link"
-                  href={`/news/${featuredArticle.slug}/`}
-                >
-                  Abrir artículo <span aria-hidden="true">→</span>
-                </a>
-              </div>
-            </div>
-            <div aria-hidden="true" className="featured-art">
-              <div className="featured-art-grid" />
-              <div className="featured-art-orbit featured-art-orbit-one" />
-              <div className="featured-art-orbit featured-art-orbit-two" />
-              <span className="featured-art-monogram">IGP</span>
-              <span className="featured-art-caption">
-                INFORMACIÓN
-                <br />
-                CON CRITERIO
+          <article className="igp-featured-card">
+            <div className="igp-dark-card-meta">
+              <span className="igp-pill-aqua">Lectura destacada</span>
+              <span className="igp-pill-purple">
+                {NEWS_CATEGORY_LABELS[featuredArticle.category]}
               </span>
-              <span className="featured-art-index">EDITORIAL / 01</span>
+            </div>
+            <h3 className="igp-featured-heading">
+              <a href={`/news/${featuredArticle.slug}/`}>
+                {featuredArticle.title}
+              </a>
+            </h3>
+            <p className="igp-featured-copy">{featuredArticle.summary}</p>
+            <div className="igp-featured-footer">
+              <span className="igp-muted">Redacción IGP · Revisión editorial</span>
+              <a
+                className="igp-btn-gold"
+                href={`/news/${featuredArticle.slug}/`}
+              >
+                Abrir artículo <span aria-hidden="true">→</span>
+              </a>
             </div>
           </article>
 
           {results.length > 1 && (
-            <div className="news-results-grid">
+            <div className="igp-editorial-grid">
               {results.slice(1).map((article) => (
                 <NewsCard article={article} key={article.id} />
               ))}
@@ -155,13 +151,16 @@ export function Newsroom({ articles }: { articles: NewsArticle[] }) {
           )}
         </>
       ) : (
-        <div className="news-empty-state">
-          <span aria-hidden="true" className="empty-state-mark">
-            0
-          </span>
-          <h3>No encontramos piezas con esos filtros</h3>
-          <p>Prueba otra palabra o vuelve a ver todas las categorías.</p>
-          <button className="button button-secondary" onClick={clearFilters} type="button">
+        <div className="igp-empty-card">
+          <h3>No encontramos artículos con esos filtros</h3>
+          <p className="igp-muted">
+            Prueba otra palabra clave o vuelve a ver todas las categorías.
+          </p>
+          <button
+            className="igp-btn-gold"
+            onClick={clearFilters}
+            type="button"
+          >
             Ver todas las noticias
           </button>
         </div>

@@ -25,13 +25,15 @@ export default async function NewsDetailPage({
   if (publishedArticle) {
     return (
       <article className="page-shell container article-shell">
-        <a className="article-back-link" href="/news/">
-          ← Volver al centro editorial
-        </a>
-        <p className="eyebrow">
+        <div>
+          <a className="article-back-link" href="/news/">
+            ← Volver a noticias
+          </a>
+        </div>
+        <div className="igp-news-kicker">
           {NEWS_CATEGORY_LABELS[publishedArticle.category]}
           {publishedArticle.asset ? ` · ${publishedArticle.asset}` : ""}
-        </p>
+        </div>
         <h1>{publishedArticle.title}</h1>
         <p className="page-intro">{publishedArticle.summary}</p>
         <div className="article-byline">
@@ -80,12 +82,14 @@ export default async function NewsDetailPage({
   if (demoArticle) {
     return (
       <article className="page-shell container article-shell">
-        <a className="article-back-link" href="/news/">
-          ← Volver al centro editorial
-        </a>
-        <p className="eyebrow">
+        <div>
+          <a className="article-back-link" href="/news/">
+            ← Volver a noticias
+          </a>
+        </div>
+        <div className="igp-news-kicker">
           {NEWS_CATEGORY_LABELS[demoArticle.category]} · CONTENIDO DE MUESTRA
-        </p>
+        </div>
         <h1>{demoArticle.title}</h1>
         <p className="page-intro">{demoArticle.summary}</p>
         <div className="article-byline">
@@ -129,12 +133,14 @@ export default async function NewsDetailPage({
 
   return (
     <article className="page-shell container article-shell">
-      <a className="article-back-link" href="/admin/articles/">
-        ← Volver al panel editorial
-      </a>
-      <p className="eyebrow">
+      <div>
+        <a className="article-back-link" href="/admin/articles/">
+          ← Volver al panel editorial
+        </a>
+      </div>
+      <div className="igp-news-kicker">
         {NEWS_CATEGORY_LABELS[article.category]} · VISTA PREVIA PRIVADA
-      </p>
+      </div>
       <h1>{article.title}</h1>
       <p className="page-intro">{article.summary}</p>
       <div className="article-byline">

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { IgpMotionShell } from "@/components/IgpMotionShell";
+import { SiteChrome } from "@/components/SiteChrome";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { WebMcpRegistrar } from "@/components/WebMcpRegistrar";
@@ -25,7 +27,7 @@ const jsonLd = {
     {
       "@type": "WebSite",
       "@id": `${siteUrl}/#website`,
-      name: "IGP Noticias | Innovación en Gestión Patrimonial",
+      name: "IGP Soluciones | Innovación en Gestión Patrimonial",
       url: siteUrl,
       inLanguage: "es",
       publisher: {
@@ -37,11 +39,11 @@ const jsonLd = {
 
 export const metadata: Metadata = {
   title: {
-    default: "IGP Noticias | Innovación en Gestión Patrimonial",
-    template: "%s | IGP Noticias",
+    default: "IGP Soluciones",
+    template: "%s | IGP Soluciones",
   },
   description:
-    "Noticias y contexto financiero con trazabilidad de fuente y revisión editorial.",
+    "IGP Soluciones — Innovación en Gestión Patrimonial y centro editorial de noticias y estrategias.",
 };
 
 export default function RootLayout({
@@ -57,12 +59,13 @@ export default function RootLayout({
           type="application/ld+json"
         />
         <WebMcpRegistrar />
+        <IgpMotionShell />
         <a className="skip-link" href="#main">
           Saltar al contenido
         </a>
-        <SiteHeader />
-        <main id="main">{children}</main>
-        <SiteFooter />
+        <SiteChrome footer={<SiteFooter />} header={<SiteHeader />}>
+          {children}
+        </SiteChrome>
       </body>
     </html>
   );

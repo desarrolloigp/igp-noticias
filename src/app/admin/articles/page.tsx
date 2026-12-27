@@ -12,11 +12,15 @@ export default async function AdminArticlesPage() {
 
   return (
     <section className="page-shell container admin-shell">
-      <a className="article-back-link" href="/admin/">
-        ← Volver al panel
-      </a>
-      <p className="eyebrow">Gestión de contenido</p>
-      <h1>Noticias y estrategias</h1>
+      <div>
+        <a className="article-back-link" href="/admin/">
+          ← Volver al panel
+        </a>
+      </div>
+      <div className="igp-news-kicker">Gestión de contenido</div>
+      <h1>
+        Noticias y <span className="igp-gold-text">Estrategias</span>
+      </h1>
       <p className="page-intro">
         Crea y revisa noticias o fichas de estrategia con auditoría de cambios.
         Solo un administrador puede aprobar y publicar contenido en el portal.

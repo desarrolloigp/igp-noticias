@@ -10,12 +10,6 @@ import { usePathname } from "next/navigation";
 import type { PublicUser } from "@/domain/auth";
 import { SignOutButton } from "@/components/SignOutButton";
 
-const navigation = [
-  { href: "/news/", label: "Noticias" },
-  { href: "/strategies/", label: "Estrategias" },
-  { href: "/privacy/", label: "Privacidad" },
-];
-
 export function SiteMenu({
   user,
   avatarUrl,
@@ -75,16 +69,11 @@ export function SiteMenu({
         </span>
       </button>
       <nav
-        aria-label="Navegación principal"
+        aria-label="Menú de cuenta"
         className="site-menu-panel"
         hidden={!open}
         id="site-navigation-panel"
       >
-        {navigation.map((item) => (
-          <a href={item.href} key={item.href} onClick={() => setOpen(false)}>
-            {item.label}
-          </a>
-        ))}
         {publicReadOnly ? null : user ? (
           <>
             <a
