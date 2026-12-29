@@ -2,17 +2,24 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { TelegramChannelBanner } from "@/components/TelegramChannelBanner";
 
 const WHATSAPP_BASE = "https://wa.me/59161794084";
 const WHATSAPP_DEFAULT =
   `${WHATSAPP_BASE}?text=Me%20gustar%C3%ADa%20recibir%20m%C3%A1s%20informaci%C3%B3n%20sobre%20sus%20soluciones%20de%20inversi%C3%B3n.%20%C2%BFPodr%C3%ADan%20contactarme%3F`;
 
-const defaultQuotes = [
-  { symbol: "SPY", price: "740.23", change: "0.79", positive: true },
-  { symbol: "QQQ", price: "680.84", change: "0.53", positive: true },
-  { symbol: "GLD", price: "332.44", change: "0.34", positive: true },
-  { symbol: "NVDA", price: "141.83", change: "0.72", positive: true },
+interface QuoteView {
+  symbol: string;
+  price: number;
+  changePercent: number;
+}
+
+const defaultQuotes: QuoteView[] = [
+  { symbol: "SPY", price: 738.58, changePercent: -0.22 },
+  { symbol: "QQQ", price: 678.67, changePercent: -0.32 },
+  { symbol: "GLD", price: 329.02, changePercent: -1.03 },
+  { symbol: "NVDA", price: 141.85, changePercent: 0.01 },
 ];
 
 const infraLogos = [
@@ -71,8 +78,11 @@ export function IgpLandingClient() {
   const [simOpen, setSimOpen] = useState(false);
   const [capitalInput, setCapitalInput] = useState("1000");
   const [openFaq, setOpenFaq] = useState<number | null>(null);
+  const [quotes, setQuotes] = useState<QuoteView[]>(defaultQuotes);
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    setMounted(true);
     const params = new URLSearchParams(window.location.search);
     if (params.get("sim") === "1") setSimOpen(true);
 
@@ -80,10 +90,40 @@ export function IgpLandingClient() {
       if (event.key === "Escape") setSimOpen(false);
     };
     window.addEventListener("keydown", onKeyDown);
+
+    let active = true;
+    const loadQuotes = async () => {
+      try {
+        const res = await fetch("/api/market-quotes", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = (await res.json()) as { quotes?: QuoteView[] };
+        if (active && Array.isArray(data.quotes) && data.quotes.length > 0) {
+          setQuotes(data.quotes);
+        }
+      } catch {
+        // Conserva última cotización sin interrumpir la experiencia.
+      }
+    };
+    void loadQuotes();
+    const intervalId = window.setInterval(() => {
+      void loadQuotes();
+    }, 60_000);
+
     return () => {
+      active = false;
       window.removeEventListener("keydown", onKeyDown);
+      window.clearInterval(intervalId);
     };
   }, []);
+
+  useEffect(() => {
+    if (!simOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [simOpen]);
 
   const numericCapital = Math.max(0, Number(capitalInput) || 0);
   const monthlyReturn = numericCapital * 0.07;
@@ -121,7 +161,12 @@ export function IgpLandingClient() {
               >
                 Simula tu Rentabilidad <span aria-hidden="true">→</span>
               </button>
-              <a className="igp-btn-olive" href="tel:+59161794084">
+              <a
+                className="igp-btn-olive"
+                href={WHATSAPP_DEFAULT}
+                rel="noopener noreferrer"
+                target="_blank"
+              >
                 Hablar con un Asesor <span aria-hidden="true">📞</span>
               </a>
             </div>
@@ -152,15 +197,22 @@ export function IgpLandingClient() {
             <div className="igp-market-widget">
               <div aria-hidden="true" className="igp-widget-orb" />
               <div className="igp-market-grid">
-                {defaultQuotes.map((quote) => (
-                  <div className="igp-quote-card" key={quote.symbol}>
-                    <div className="igp-quote-symbol">{quote.symbol}</div>
-                    <div className="igp-quote-price">${quote.price}</div>
-                    <div className="igp-quote-change">
-                      ▲ {quote.change}%
+                {quotes.map((quote) => {
+                  const isPositive = quote.changePercent >= 0;
+                  return (
+                    <div className="igp-quote-card" key={quote.symbol}>
+                      <div className="igp-quote-symbol">{quote.symbol}</div>
+                      <div className="igp-quote-price">
+                        ${quote.price.toFixed(2)}
+                      </div>
+                      <div
+                        className={`igp-quote-change ${isPositive ? "" : "is-negative"}`}
+                      >
+                        {isPositive ? "▲" : "▼"} {quote.changePercent.toFixed(2)}%
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -385,81 +437,84 @@ export function IgpLandingClient() {
         </div>
       </section>
 
-      {simOpen && (
-        <div
-          aria-modal="true"
-          className="igp-modal-backdrop"
-          onClick={() => setSimOpen(false)}
-          role="dialog"
-        >
+      {mounted &&
+        simOpen &&
+        createPortal(
           <div
-            className="igp-modal-card"
-            onClick={(event) => event.stopPropagation()}
+            aria-modal="true"
+            className="igp-modal-backdrop"
+            onClick={() => setSimOpen(false)}
+            role="dialog"
           >
-            <button
-              aria-label="Cerrar simulador"
-              className="igp-modal-close"
-              onClick={() => setSimOpen(false)}
-              type="button"
+            <div
+              className="igp-modal-card"
+              onClick={(event) => event.stopPropagation()}
             >
-              ×
-            </button>
-            <h2 className="igp-modal-title">
-              Simula tu <span className="igp-gradient-gold">Rentabilidad</span>
-            </h2>
-            <p className="igp-modal-sub">
-              Descubre cuánto crecerá tu capital con nuestra tasa del 7% mensual
-              neto.
-            </p>
+              <button
+                aria-label="Cerrar simulador"
+                className="igp-modal-close"
+                onClick={() => setSimOpen(false)}
+                type="button"
+              >
+                ×
+              </button>
+              <h2 className="igp-modal-title">
+                Simula tu <span className="igp-gradient-gold">Rentabilidad</span>
+              </h2>
+              <p className="igp-modal-sub">
+                Descubre cuánto crecerá tu capital con nuestra tasa del 7% mensual
+                neto.
+              </p>
 
-            <label className="igp-modal-label">
-              <span>Capital a invertir (USD)</span>
-              <div className="igp-modal-input-wrap">
-                <span className="igp-modal-dollar">$</span>
-                <input
-                  min={0}
-                  onChange={(event) => setCapitalInput(event.target.value)}
-                  type="number"
-                  value={capitalInput}
-                />
-              </div>
-            </label>
-
-            <div className="igp-modal-summary">
-              <div className="igp-modal-row">
-                <span className="igp-muted">Rentabilidad Mensual (7%)</span>
-                <strong className="igp-aqua-strong">
-                  +${monthlyReturn.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                </strong>
-              </div>
-              <div className="igp-modal-row">
-                <span className="igp-muted">Rentabilidad Trimestral (21%)</span>
-                <strong className="igp-gold-text">
-                  +${quarterlyReturn.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                </strong>
-              </div>
-              <div className="igp-modal-divider" />
-              <div className="igp-modal-row is-total">
-                <div>
-                  <div className="igp-modal-total-label">Total en 3 meses</div>
-                  <div className="igp-modal-total-sub">Capital + Ganancias</div>
+              <label className="igp-modal-label">
+                <span>Capital a invertir (USD)</span>
+                <div className="igp-modal-input-wrap">
+                  <span className="igp-modal-dollar">$</span>
+                  <input
+                    min={0}
+                    onChange={(event) => setCapitalInput(event.target.value)}
+                    type="number"
+                    value={capitalInput}
+                  />
                 </div>
-                <strong className="igp-modal-total-value">
-                  ${total3Months.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                </strong>
-              </div>
-            </div>
+              </label>
 
-            <button
-              className="igp-btn-gold igp-modal-submit"
-              onClick={openWhatsAppFromModal}
-              type="button"
-            >
-              Comenzar a Invertir <span aria-hidden="true">→</span>
-            </button>
-          </div>
-        </div>
-      )}
+              <div className="igp-modal-summary">
+                <div className="igp-modal-row">
+                  <span className="igp-muted">Rentabilidad Mensual (7%)</span>
+                  <strong className="igp-aqua-strong">
+                    +${monthlyReturn.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  </strong>
+                </div>
+                <div className="igp-modal-row">
+                  <span className="igp-muted">Rentabilidad Trimestral (21%)</span>
+                  <strong className="igp-gold-text">
+                    +${quarterlyReturn.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  </strong>
+                </div>
+                <div className="igp-modal-divider" />
+                <div className="igp-modal-row is-total">
+                  <div>
+                    <div className="igp-modal-total-label">Total en 3 meses</div>
+                    <div className="igp-modal-total-sub">Capital + Ganancias</div>
+                  </div>
+                  <strong className="igp-modal-total-value">
+                    ${total3Months.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  </strong>
+                </div>
+              </div>
+
+              <button
+                className="igp-btn-gold igp-modal-submit"
+                onClick={openWhatsAppFromModal}
+                type="button"
+              >
+                Comenzar a Invertir <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }

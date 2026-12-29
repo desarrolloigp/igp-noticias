@@ -23,5 +23,6 @@ Consulta la spec que corresponde al alcance pedido; no asumas que una spec imple
 | 017 | [Verificación de correo y recuperación](017-email-auth-verification-recovery/) | Completa | Toggle de contraseña, consentimiento legal, verificación SMTP y recuperación de contraseña. |
 | 018 | [Integración dominio raíz y staging](018-root-domain-integration-and-staging-cleanup/) | Aprobada / pendiente aprobación Wilver (Fase B) | Respaldo e integración `/news` en `igpsoluciones.com`, `"Educación"`, `noticias` como staging y retiro de `staging-noticias`. |
 | 019 | [Gobernanza SDD estricta y multi-agente](019-sdd-multiagent-governance/) | Completa / vigente | 3 gates obligatorios (`spec`→`plan`→`tasks`), 8 roles acoplados (6 SDD + `@editorial`/`@ingestion`), local-first y tabla de transparencia. |
+| 020 | [Control de cambios integrales](020-noticias-change-control/) | Implementada y desplegada en `noticias` | 12 mejoras: luz cursor, Finnhub proxy, modal sobre header, sin hamburguesa, legal LATAM, contacto, panel editorial y editar/eliminar usuarios. |
 
 Cada spec enlaza sus requisitos/diseños complementarios. Para capacidades nuevas, crea carpeta con el siguiente ID, `spec.md`, `plan.md`, `tasks.md` y entrada en este índice; actualiza spec/tareas antes de cambiar una capacidad existente.

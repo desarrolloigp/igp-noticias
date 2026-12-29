@@ -42,6 +42,6 @@ export async function POST(request: Request): Promise<Response> {
   return Response.json({
     ok: true,
     message:
-      "Si el correo está registrado y SMTP está activo, recibirás un enlace para restablecer tu contraseña.",
+      "Si tu correo coincide con una cuenta registrada, te enviaremos en unos minutos un enlace seguro para crear una nueva contraseña. Revisa también tu carpeta de spam o correo no deseado.",
   });
 }

@@ -76,8 +76,8 @@ export default async function StrategyDetailPage({
           <h2>Contexto editorial</h2>
           <RichArticleBody body={publishedStrategy.body} />
           <p className="disclaimer">
-            Ficha estrictamente informativa. No constituye asesoría financiera,
-            señal de operación ni promesa de rentabilidad.
+            Contenido informativo. No constituye asesoría financiera ni
+            recomendación de inversión.
           </p>
           {publishedStrategy.showTelegramCta && <TelegramChannelBanner />}
         </div>

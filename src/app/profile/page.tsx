@@ -43,6 +43,14 @@ export default async function ProfilePage() {
               <dt>Rol</dt>
               <dd>{roleLabels[user.role]}</dd>
             </div>
+            <div>
+              <dt>Teléfono / WhatsApp</dt>
+              <dd>{user.contactPhone ?? "No registrado"}</dd>
+            </div>
+            <div>
+              <dt>País / Ciudad</dt>
+              <dd>{user.contactCountry ?? "No registrado"}</dd>
+            </div>
           </dl>
           <p className="profile-readonly-note">
             El correo y el rol son de solo lectura. Un administrador gestiona
@@ -52,6 +60,9 @@ export default async function ProfilePage() {
 
         <ProfileForm
           initialAvatarUrl={avatarMediaId ? `/api/media/${avatarMediaId}/` : null}
+          initialConsentAccepted={Boolean(user.contactConsentAt)}
+          initialContactCountry={user.contactCountry ?? ""}
+          initialContactPhone={user.contactPhone ?? ""}
           initialName={user.name}
         />
       </div>

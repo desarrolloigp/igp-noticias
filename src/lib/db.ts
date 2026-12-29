@@ -58,7 +58,10 @@ const schema = `
     role TEXT NOT NULL CHECK (role IN ('reader', 'editor', 'admin')),
     created_at INTEGER NOT NULL,
     avatar_media_id TEXT REFERENCES media(id) ON DELETE SET NULL,
-    email_verified_at INTEGER
+    email_verified_at INTEGER,
+    contact_phone TEXT,
+    contact_country TEXT,
+    contact_consent_at INTEGER
   );
 
   CREATE TABLE IF NOT EXISTS auth_tokens (
@@ -256,6 +259,15 @@ export function createDatabase(databasePath: string): SqliteDatabase {
     database.exec(
       "UPDATE users SET email_verified_at = created_at WHERE email_verified_at IS NULL",
     );
+  }
+  if (!userColumns.some((column) => column.name === "contact_phone")) {
+    database.exec("ALTER TABLE users ADD COLUMN contact_phone TEXT");
+  }
+  if (!userColumns.some((column) => column.name === "contact_country")) {
+    database.exec("ALTER TABLE users ADD COLUMN contact_country TEXT");
+  }
+  if (!userColumns.some((column) => column.name === "contact_consent_at")) {
+    database.exec("ALTER TABLE users ADD COLUMN contact_consent_at INTEGER");
   }
   database.exec(
     "CREATE INDEX IF NOT EXISTS auth_tokens_user_purpose_idx ON auth_tokens(user_id, purpose);",

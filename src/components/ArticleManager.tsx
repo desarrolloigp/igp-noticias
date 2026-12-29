@@ -385,66 +385,6 @@ export function ArticleManager({
               ))}
             </select>
           </label>
-          <label>
-            Activo / Ticker (opcional en noticias; obligatorio en estrategias para revisión/publicación)
-            <input
-              maxLength={80}
-              onChange={(event) =>
-                updateDraft("asset", event.target.value || null)
-              }
-              placeholder="Ej. SPY, NVDA, BTC/USD"
-              value={draft.asset ?? ""}
-            />
-          </label>
-          <label>
-            Fuente / Atribución editorial
-            <input
-              maxLength={255}
-              onChange={(event) =>
-                updateDraft("sourceAttribution", event.target.value || null)
-              }
-              placeholder="Ej. Mesa de análisis IGP / Reporte trimestral"
-              value={draft.sourceAttribution ?? ""}
-            />
-          </label>
-          {draft.contentType === "strategy" && (
-            <>
-              <label>
-                Zona de entrada (obligatoria en revisión/publicación)
-                <input
-                  maxLength={255}
-                  onChange={(event) =>
-                    updateDraft("entryZone", event.target.value || null)
-                  }
-                  placeholder="Ej. Consolidación sobre soporte técnico"
-                  value={draft.entryZone ?? ""}
-                />
-              </label>
-              <label>
-                Objetivo (obligatorio en revisión/publicación)
-                <input
-                  maxLength={255}
-                  onChange={(event) =>
-                    updateDraft("targetZone", event.target.value || null)
-                  }
-                  placeholder="Ej. Resistencia primaria / rango superior"
-                  value={draft.targetZone ?? ""}
-                />
-              </label>
-              <label>
-                Gestión de riesgo / Invalidación (obligatoria en revisión/publicación)
-                <textarea
-                  maxLength={1000}
-                  onChange={(event) =>
-                    updateDraft("riskManagement", event.target.value || null)
-                  }
-                  placeholder="Criterios de invalidación, exposición máxima y advertencia informativa."
-                  rows={3}
-                  value={draft.riskManagement ?? ""}
-                />
-              </label>
-            </>
-          )}
           <label className="checkbox-field">
             <input
               checked={draft.showTelegramCta}

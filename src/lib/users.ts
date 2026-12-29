@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import {
+  adminUserUpdateSchema,
   registrationInputSchema,
   type PublicUser,
   type RegistrationInput,
@@ -21,6 +22,9 @@ const userRowSchema = z.object({
   name: z.string(),
   password_hash: z.string(),
   role: userRoleSchema,
+  contact_phone: z.string().nullable().optional().default(null),
+  contact_country: z.string().nullable().optional().default(null),
+  contact_consent_at: z.number().nullable().optional().default(null),
   created_at: z.number(),
 });
 
@@ -39,6 +43,11 @@ function toPublicUser(row: z.infer<typeof userRowSchema>): PublicUser {
     email: safeRow.email,
     name: safeRow.name,
     role: safeRow.role,
+    contactPhone: safeRow.contact_phone ?? null,
+    contactCountry: safeRow.contact_country ?? null,
+    contactConsentAt: safeRow.contact_consent_at
+      ? new Date(safeRow.contact_consent_at).toISOString()
+      : null,
     createdAt: new Date(safeRow.created_at).toISOString(),
   });
 }
@@ -61,7 +70,9 @@ export async function findUserById(
 ): Promise<PublicUser | null> {
   const db = database ?? (await getDatabase());
   const row = await db.get(
-    "SELECT id, email, name, password_hash, role, created_at FROM users WHERE id = ?",
+    `SELECT id, email, name, password_hash, role,
+            contact_phone, contact_country, contact_consent_at, created_at
+     FROM users WHERE id = ?`,
     id,
   );
   return row ? toPublicUser(parseUserRow(row)) : null;
@@ -154,7 +165,9 @@ export async function listPublicUsers(
 ): Promise<PublicUser[]> {
   const db = database ?? (await getDatabase());
   const rows = await db.all(
-    "SELECT id, email, name, password_hash, role, created_at FROM users ORDER BY created_at ASC",
+    `SELECT id, email, name, password_hash, role,
+            contact_phone, contact_country, contact_consent_at, created_at
+     FROM users ORDER BY created_at ASC`,
   );
   return rows.map((row) => toPublicUser(parseUserRow(row)));
 }
@@ -165,9 +178,127 @@ export async function updateProfileName(
   database?: IGPDatabase,
 ): Promise<PublicUser | null> {
   const db = database ?? (await getDatabase());
-  const { name } = profileUpdateSchema.parse(input);
-  await db.run("UPDATE users SET name = ? WHERE id = ?", name, userId);
+  const parsed = profileUpdateSchema.parse(input);
+  const current = await findUserById(userId, db);
+  if (!current) return null;
+
+  const hasContactData =
+    parsed.contactPhone !== undefined || parsed.contactCountry !== undefined;
+  const nextPhone =
+    parsed.contactPhone !== undefined
+      ? parsed.contactPhone
+      : current.contactPhone;
+  const nextCountry =
+    parsed.contactCountry !== undefined
+      ? parsed.contactCountry
+      : current.contactCountry;
+  const hasAnyContactValue = Boolean(nextPhone || nextCountry);
+
+  if (hasContactData && hasAnyContactValue && !current.contactConsentAt && !parsed.acceptContactPrivacy) {
+    throw new Error(
+      "Debes aceptar el aviso de privacidad y términos para guardar datos personales de contacto.",
+    );
+  }
+
+  const nextConsentAt = hasAnyContactValue
+    ? current.contactConsentAt
+      ? Date.parse(current.contactConsentAt)
+      : parsed.acceptContactPrivacy
+        ? Date.now()
+        : null
+    : null;
+
+  await db.run(
+    `UPDATE users
+     SET name = ?, contact_phone = ?, contact_country = ?, contact_consent_at = ?
+     WHERE id = ?`,
+    parsed.name,
+    nextPhone,
+    nextCountry,
+    nextConsentAt,
+    userId,
+  );
   return findUserById(userId, db);
+}
+
+export async function adminUpdateUser(
+  userId: string,
+  rawInput: z.input<typeof adminUserUpdateSchema>,
+  actorUserId: string,
+  database?: IGPDatabase,
+): Promise<PublicUser | null> {
+  const db = database ?? (await getDatabase());
+  const parsed = adminUserUpdateSchema.parse(rawInput);
+
+  return db.transaction(async (transaction) => {
+    const target = await findUserById(userId, transaction);
+    if (!target) return null;
+
+    if (userId === actorUserId && parsed.role !== target.role) {
+      throw new Error("No puedes cambiar tu propio rol desde esta pantalla.");
+    }
+
+    if (target.role === "admin" && parsed.role !== "admin") {
+      const rawAdminCount = await transaction.get(
+        "SELECT COUNT(*) AS count FROM users WHERE role = 'admin'",
+      );
+      const adminCount = adminCountRowSchema.parse(rawAdminCount);
+      if (adminCount.count <= 1) {
+        throw new Error("No se puede quitar el último rol de administrador.");
+      }
+    }
+
+    const existingWithEmail = await transaction.get<{ id: string }>(
+      "SELECT id FROM users WHERE email = ? AND id != ?",
+      parsed.email,
+      userId,
+    );
+    if (existingWithEmail) {
+      throw new Error("Ya existe otra cuenta registrada con ese correo.");
+    }
+
+    await transaction.run(
+      `UPDATE users
+       SET name = ?, email = ?, role = ?, contact_phone = ?, contact_country = ?
+       WHERE id = ?`,
+      parsed.name,
+      parsed.email,
+      parsed.role,
+      parsed.contactPhone ?? null,
+      parsed.contactCountry ?? null,
+      userId,
+    );
+    return findUserById(userId, transaction);
+  });
+}
+
+export async function adminDeleteUser(
+  userId: string,
+  actorUserId: string,
+  database?: IGPDatabase,
+): Promise<boolean> {
+  const db = database ?? (await getDatabase());
+  if (userId === actorUserId) {
+    throw new Error("No puedes eliminar tu propia cuenta de administrador.");
+  }
+
+  return db.transaction(async (transaction) => {
+    const target = await findUserById(userId, transaction);
+    if (!target) return false;
+
+    if (target.role === "admin") {
+      const rawAdminCount = await transaction.get(
+        "SELECT COUNT(*) AS count FROM users WHERE role = 'admin'",
+      );
+      const adminCount = adminCountRowSchema.parse(rawAdminCount);
+      if (adminCount.count <= 1) {
+        throw new Error("No se puede eliminar al último administrador.");
+      }
+    }
+
+    const result = await transaction.run("DELETE FROM users WHERE id = ?", userId);
+    return result.changes > 0;
+  });
 }
 
 export async function updateUserRole(

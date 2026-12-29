@@ -12,11 +12,10 @@ export function TelegramChannelBanner() {
       id="telegram-canal"
     >
       <div className="telegram-cta-copy">
-        <span className="eyebrow" style={{ marginBottom: "0.35rem" }}>
+        <span className="eyebrow" style={{ display: "block", marginBottom: "0.35rem" }}>
           Tiempo real · Telegram
         </span>
-        <strong>Recibe todas las noticias al instante en Telegram</strong>
-        <p className="muted" style={{ margin: "0.35rem 0 0", fontSize: "0.9rem" }}>
+        <p className="muted" style={{ margin: 0, fontSize: "0.95rem" }}>
           Únete al canal oficial de IGP para recibir alertas y actualizaciones
           en tiempo real de lo que pasa en los mercados.
         </p>

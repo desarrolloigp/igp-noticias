@@ -153,7 +153,7 @@ export function canTransitionArticleStatus(
 }
 
 export function validateEditorialReadiness(
-  input: Pick<
+  _input: Pick<
     ManagedArticleInput,
     | "contentType"
     | "asset"
@@ -162,26 +162,7 @@ export function validateEditorialReadiness(
     | "targetZone"
     | "riskManagement"
   >,
-  targetStatus: EditorialStatus,
+  _targetStatus: EditorialStatus,
 ): string | null {
-  const requiresEditorialCompleteness =
-    targetStatus === "review" ||
-    targetStatus === "scheduled" ||
-    targetStatus === "published";
-
-  if (!requiresEditorialCompleteness) return null;
-
-  if (input.contentType === "strategy") {
-    if (!input.asset) {
-      return "Una estrategia requiere indicar el activo antes de pasar a revisión o publicación.";
-    }
-    if (!input.entryZone || !input.targetZone || !input.riskManagement) {
-      return "Una estrategia requiere zona de entrada, objetivo y gestión de riesgo antes de pasar a revisión o publicación.";
-    }
-    if (!input.sourceAttribution) {
-      return "Una estrategia requiere fuente o atribución editorial antes de pasar a revisión o publicación.";
-    }
-  }
-
   return null;
 }

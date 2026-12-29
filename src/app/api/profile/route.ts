@@ -17,11 +17,20 @@ export async function PATCH(request: Request): Promise<Response> {
   if (!body.ok) return jsonError("El cuerpo JSON no es válido.", 400);
   const parsed = profileUpdateSchema.safeParse(body.value);
   if (!parsed.success) {
-    return jsonError("El nombre visible debe tener entre 2 y 80 caracteres.", 400);
+    return jsonError(
+      "Revisa tu nombre (2 a 80 caracteres) y los datos de contacto ingresados.",
+      400,
+    );
   }
 
-  const updatedUser = await updateProfileName(user.id, parsed.data);
-  if (!updatedUser) return jsonError("No se encontró la cuenta.", 404);
-
-  return Response.json({ user: updatedUser });
+  try {
+    const updatedUser = await updateProfileName(user.id, parsed.data);
+    if (!updatedUser) return jsonError("No se encontró la cuenta.", 404);
+    return Response.json({ user: updatedUser });
+  } catch (error) {
+    if (error instanceof Error) {
+      return jsonError(error.message, 400);
+    }
+    throw error;
+  }
 }

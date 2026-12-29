@@ -27,13 +27,34 @@ export function IgpMotionShell() {
   const pathname = usePathname();
 
   useEffect(() => {
-    const onMove = (event: MouseEvent) => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+
+    let rafPending = false;
+    let targetX = -500;
+    let targetY = -500;
+
+    const flushPosition = () => {
+      rafPending = false;
       if (glowRef.current) {
-        glowRef.current.style.transform = `translate(${event.clientX - 200}px, ${event.clientY - 200}px)`;
+        glowRef.current.style.opacity = "0.42";
+        glowRef.current.style.transform = `translate3d(${targetX - 200}px, ${targetY - 200}px, 0)`;
       }
     };
-    window.addEventListener("mousemove", onMove, { passive: true });
-    return () => window.removeEventListener("mousemove", onMove);
+
+    const onMove = (event: PointerEvent) => {
+      if (event.pointerType === "touch") return;
+      targetX = event.clientX;
+      targetY = event.clientY;
+      if (!rafPending) {
+        rafPending = true;
+        window.requestAnimationFrame(flushPosition);
+      }
+    };
+
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => window.removeEventListener("pointermove", onMove);
   }, []);
 
   useEffect(() => {

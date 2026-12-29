@@ -69,8 +69,8 @@ export default async function NewsDetailPage({
             </div>
           </dl>
           <p className="disclaimer">
-            Contenido informativo. No constituye asesoría financiera,
-            recomendación de inversión ni garantía de rentabilidad.
+            Contenido informativo. No constituye asesoría financiera ni
+            recomendación de inversión.
           </p>
           {publishedArticle.showTelegramCta && <TelegramChannelBanner />}
         </div>

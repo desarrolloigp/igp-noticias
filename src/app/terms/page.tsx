@@ -7,23 +7,37 @@ export const metadata: Metadata = {
 export default function TermsPage() {
   return (
     <article className="page-shell container article-shell">
-      <p className="eyebrow">IGP Soluciones · Última actualización: 27/11/2024</p>
-      <h1>Términos y condiciones de INNOVACION EN GESTION PATRIMONIAL</h1>
+      <div className="igp-news-kicker">
+        IGP Soluciones · Colombia, Bolivia y LATAM
+      </div>
+      <h1>
+        Términos y condiciones de{" "}
+        <span className="igp-gold-text">INNOVACION EN GESTION PATRIMONIAL</span>
+      </h1>
       <div className="article-content">
-        <h2>1. Introducción</h2>
+        <h2>1. Introducción y alcance territorial (Colombia, Bolivia y LATAM)</h2>
         <p>
-          Bienvenido a INNOVACION EN GESTION PATRIMONIAL, una plataforma para la
-          compra de activos digitales, incluido USDT, en Bolivia. Al usar esta
-          aplicación, usted acepta los siguientes términos y condiciones.
+          Bienvenido a INNOVACION EN GESTION PATRIMONIAL (IGP Soluciones),
+          plataforma digital y centro editorial orientado a usuarios en
+          Colombia, Bolivia y Latinoamérica. Al registrarte, navegar o utilizar
+          nuestros servicios digitales, aceptas los presentes Términos y
+          Condiciones junto con nuestra{" "}
+          <a className="text-link" href="/privacy/">
+            Política de Privacidad
+          </a>
+          .
         </p>
 
-        <h2>2. Regulación y Cumplimiento</h2>
+        <h2>2. Regulación y cumplimiento regional</h2>
         <p>
-          INNOVACION EN GESTION PATRIMONIAL opera conforme a la normativa
-          vigente del Banco Central de Bolivia (Resolución 082/2024). Todas las
-          transacciones están sujetas a supervisión por las autoridades
-          competentes (ASFI y UIF) para cumplir con las leyes de prevención del
-          lavado de activos y financiamiento del terrorismo.
+          En Bolivia, INNOVACION EN GESTION PATRIMONIAL opera conforme a la
+          normativa aplicable del Banco Central de Bolivia (Resolución 082/2024)
+          y las disposiciones de prevención de lavado de activos y
+          financiamiento del terrorismo (ASFI y UIF). En Colombia y demás países
+          de Latinoamérica, el acceso al portal editorial y a las herramientas
+          digitales se sujeta a las normas locales vigentes de protección al
+          consumidor, comercio electrónico y protección de datos personales
+          (incluyendo la Ley 1581 de 2012 en Colombia).
         </p>
 
         <h2>3. Uso de Criptomonedas</h2>
@@ -64,10 +78,17 @@ export default function TermsPage() {
           usuario acepta al momento de usar la aplicación.
         </p>
 
-        <h2>8. Resolución de Disputas</h2>
+        <h2>8. Resolución de Disputas y Jurisdicción</h2>
         <p>
-          Cualquier disputa será resuelta conforme a la legislación boliviana
-          aplicable.
+          Las controversias derivadas del uso de la plataforma se resolverán
+          conforme a la legislación aplicable en Bolivia, Colombia o el país de
+          residencia del usuario en Latinoamérica según corresponda al servicio
+          contratado, privilegiando primero los mecanismos directos de atención
+          al usuario a través de{" "}
+          <a className="text-link" href="/contact/">
+            nuestros canales oficiales de contacto
+          </a>
+          .
         </p>
 
         <h2>9. Pautas Establecidas</h2>

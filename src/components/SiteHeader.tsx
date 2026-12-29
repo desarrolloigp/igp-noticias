@@ -1,8 +1,8 @@
 import Image from "next/image";
 import { getCurrentUser } from "@/lib/session";
-import { SiteMenu } from "@/components/SiteMenu";
 import { getAvatarMediaId } from "@/lib/media";
 import { isPublicReadOnlyMode } from "@/lib/public-mode";
+import { SiteMenu } from "@/components/SiteMenu";
 
 const tickerItems = [
   "🔒 Capital Protegido",
@@ -16,6 +16,7 @@ const tickerItems = [
 export async function SiteHeader() {
   const user = await getCurrentUser();
   const avatarMediaId = user ? await getAvatarMediaId(user.id) : null;
+  const publicReadOnly = isPublicReadOnlyMode();
 
   return (
     <div className="igp-global-top">
@@ -43,24 +44,33 @@ export async function SiteHeader() {
             />
           </a>
 
-          <div className="igp-unified-right">
-            <nav aria-label="Accesos rápidos" className="igp-quick-nav">
-              <a className="igp-btn-olive igp-nav-olive" href="/?sim=1">
-                Entrar con IGP
-              </a>
+          <nav aria-label="Navegación principal" className="igp-unified-right">
+            <div className="igp-quick-nav">
               <a className="igp-nav-link" href="/news/">
                 Noticias
               </a>
               <a className="igp-nav-link" href="/strategies/">
                 Estrategias
               </a>
-            </nav>
-            <SiteMenu
-              avatarUrl={avatarMediaId ? `/api/media/${avatarMediaId}/` : null}
-              publicReadOnly={isPublicReadOnlyMode()}
-              user={user}
-            />
-          </div>
+            </div>
+
+            {publicReadOnly ? null : user ? (
+              <SiteMenu
+                avatarUrl={avatarMediaId ? `/api/media/${avatarMediaId}/` : null}
+                publicReadOnly={false}
+                user={user}
+              />
+            ) : (
+              <div className="igp-auth-nav">
+                <a className="igp-btn-olive igp-nav-olive" href="/login/">
+                  Entrar con IGP
+                </a>
+                <a className="igp-btn-gold igp-nav-register" href="/register/">
+                  Crear cuenta
+                </a>
+              </div>
+            )}
+          </nav>
         </div>
       </header>
     </div>

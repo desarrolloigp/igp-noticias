@@ -18,14 +18,27 @@ const avatarResponseSchema = z.object({
 export function ProfileForm({
   initialName,
   initialAvatarUrl,
+  initialContactPhone = "",
+  initialContactCountry = "",
+  initialConsentAccepted = false,
 }: {
   initialName: string;
   initialAvatarUrl: string | null;
+  initialContactPhone?: string;
+  initialContactCountry?: string;
+  initialConsentAccepted?: boolean;
 }) {
   const router = useRouter();
   const fileInput = useRef<HTMLInputElement>(null);
   const [name, setName] = useState(initialName);
   const [savedName, setSavedName] = useState(initialName);
+  const [contactPhone, setContactPhone] = useState(initialContactPhone);
+  const [savedPhone, setSavedPhone] = useState(initialContactPhone);
+  const [contactCountry, setContactCountry] = useState(initialContactCountry);
+  const [savedCountry, setSavedCountry] = useState(initialContactCountry);
+  const [acceptContactPrivacy, setAcceptContactPrivacy] = useState(
+    initialConsentAccepted,
+  );
   const [avatarUrl, setAvatarUrl] = useState(initialAvatarUrl);
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -135,9 +148,24 @@ export function ProfileForm({
     setError(null);
     setNotice(null);
 
-    const validated = profileUpdateSchema.safeParse({ name });
+    const hasContactInput = Boolean(contactPhone.trim() || contactCountry.trim());
+    if (hasContactInput && !acceptContactPrivacy) {
+      setError(
+        "Debes aceptar la Política de Privacidad y Términos para guardar tus datos de contacto.",
+      );
+      return;
+    }
+
+    const validated = profileUpdateSchema.safeParse({
+      name,
+      contactPhone: contactPhone.trim() || null,
+      contactCountry: contactCountry.trim() || null,
+      acceptContactPrivacy,
+    });
     if (!validated.success) {
-      setError("El nombre visible debe tener entre 2 y 80 caracteres.");
+      setError(
+        "Revisa tu nombre (2 a 80 caracteres) y el formato de tu teléfono/WhatsApp.",
+      );
       return;
     }
 
@@ -150,7 +178,7 @@ export function ProfileForm({
         body: JSON.stringify(validated.data),
       });
     } catch {
-      setError("No se pudo conectar con el servidor local.");
+      setError("No se pudo conectar con el servidor.");
       setSaving(false);
       return;
     }
@@ -178,12 +206,19 @@ export function ProfileForm({
 
     setName(parsed.data.user.name);
     setSavedName(parsed.data.user.name);
-    setNotice("Nombre actualizado.");
+    setContactPhone(parsed.data.user.contactPhone ?? "");
+    setSavedPhone(parsed.data.user.contactPhone ?? "");
+    setContactCountry(parsed.data.user.contactCountry ?? "");
+    setSavedCountry(parsed.data.user.contactCountry ?? "");
+    setNotice("Perfil y datos de contacto actualizados.");
     router.refresh();
     setSaving(false);
   }
 
-  const hasChanges = name.trim() !== savedName;
+  const hasChanges =
+    name.trim() !== savedName ||
+    contactPhone.trim() !== savedPhone ||
+    contactCountry.trim() !== savedCountry;
 
   return (
     <section aria-labelledby="profile-settings-title" className="profile-card">
@@ -240,13 +275,13 @@ export function ProfileForm({
           </form>
         </div>
       </div>
-      <h2 id="profile-settings-title">Nombre visible</h2>
+      <h2 id="profile-settings-title">Datos personales y contacto</h2>
       <p className="muted">
-        Este nombre aparece en tu navegación y en las acciones editoriales que
-        realices.
+        Actualiza tu nombre visible y, si deseas que IGP pueda contactarte,
+        registra opcionalmente tu teléfono/WhatsApp y país.
       </p>
       <form className="profile-form" onSubmit={saveProfile}>
-        <label htmlFor="profile-name">Nombre</label>
+        <label htmlFor="profile-name">Nombre visible</label>
         <input
           autoComplete="name"
           id="profile-name"
@@ -256,6 +291,54 @@ export function ProfileForm({
           required
           value={name}
         />
+        <label htmlFor="profile-phone">Teléfono / WhatsApp (opcional)</label>
+        <input
+          autoComplete="tel"
+          id="profile-phone"
+          maxLength={40}
+          onChange={(event) => setContactPhone(event.target.value)}
+          placeholder="Ej. +57 300 000 0000 o +591 61794084"
+          value={contactPhone}
+        />
+        <label htmlFor="profile-country">País / Ciudad (opcional)</label>
+        <input
+          autoComplete="country-name"
+          id="profile-country"
+          maxLength={80}
+          onChange={(event) => setContactCountry(event.target.value)}
+          placeholder="Ej. Colombia, Bogotá / Bolivia, Santa Cruz"
+          value={contactCountry}
+        />
+        <label
+          style={{
+            display: "flex",
+            alignItems: "flex-start",
+            gap: "0.65rem",
+            fontWeight: 400,
+            fontSize: "0.84rem",
+            color: "#d4d4d8",
+            marginTop: "0.35rem",
+          }}
+        >
+          <input
+            checked={acceptContactPrivacy}
+            onChange={(event) => setAcceptContactPrivacy(event.currentTarget.checked)}
+            style={{ width: "1.1rem", height: "1.1rem", minHeight: "1.1rem", marginTop: "0.2rem", accentColor: "#d4af37" }}
+            type="checkbox"
+          />
+          <span>
+            Autorizo el tratamiento de mis datos personales de contacto conforme
+            a la{" "}
+            <a className="text-link" href="/privacy/" target="_blank">
+              Política de Privacidad
+            </a>{" "}
+            y{" "}
+            <a className="text-link" href="/terms/" target="_blank">
+              Términos y Condiciones
+            </a>{" "}
+            (Colombia, Bolivia y LATAM).
+          </span>
+        </label>
         {error && (
           <p className="form-message form-message-error" role="alert">
             {error}

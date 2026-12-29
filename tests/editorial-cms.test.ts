@@ -16,7 +16,14 @@ import {
   updateManagedArticle,
 } from "@/lib/articles";
 import { createDatabase } from "@/lib/db";
-import { createReaderAccount, updateUserRole } from "@/lib/users";
+import {
+  adminDeleteUser,
+  adminUpdateUser,
+  createReaderAccount,
+  findUserById,
+  updateProfileName,
+  updateUserRole,
+} from "@/lib/users";
 
 test("RBAC editorial: editor solo envía a revisión y admin aprueba publicación y archivo", () => {
   assert.equal(canTransitionArticleStatus("editor", "draft", "review"), true);
@@ -34,8 +41,8 @@ test("RBAC editorial: editor solo envía a revisión y admin aprueba publicació
   assert.equal(canTransitionArticleStatus("reader", "draft", "review"), false);
 });
 
-test("estrategia admite campos opcionales en borrador y los exige al pasar a revisión o publicación", () => {
-  const incompleteStrategy = {
+test("estrategia y noticia permiten publicar sin campos técnicos ocultados en Spec 020", () => {
+  const simplifiedStrategy = {
     contentType: "strategy" as const,
     asset: null,
     sourceAttribution: null,
@@ -44,24 +51,88 @@ test("estrategia admite campos opcionales en borrador y los exige al pasar a rev
     riskManagement: null,
   };
 
-  assert.equal(validateEditorialReadiness(incompleteStrategy, "draft"), null);
-  assert.notEqual(validateEditorialReadiness(incompleteStrategy, "review"), null);
-  assert.notEqual(
-    validateEditorialReadiness(incompleteStrategy, "published"),
-    null,
-  );
+  assert.equal(validateEditorialReadiness(simplifiedStrategy, "draft"), null);
+  assert.equal(validateEditorialReadiness(simplifiedStrategy, "review"), null);
+  assert.equal(validateEditorialReadiness(simplifiedStrategy, "published"), null);
+});
 
-  const completeStrategy = {
-    contentType: "strategy" as const,
-    asset: "SPY",
-    sourceAttribution: "Mesa de análisis IGP",
-    entryZone: "Soporte 580-585",
-    targetZone: "Resistencia 605",
-    riskManagement: "Invalidación debajo de 574; contenido informativo.",
-  };
+test("Spec 020: perfil exige consentimiento de privacidad para contacto y admin puede editar/eliminar usuarios", async () => {
+  const database = createDatabase(":memory:");
+  try {
+    const admin = await createReaderAccount(
+      {
+        name: "Admin Principal",
+        email: "admin-spec20@igp.local",
+        password: "ClaveSegura123!",
+      },
+      database,
+    );
+    await database.run("UPDATE users SET role = 'admin' WHERE id = ?", admin.id);
 
-  assert.equal(validateEditorialReadiness(completeStrategy, "review"), null);
-  assert.equal(validateEditorialReadiness(completeStrategy, "published"), null);
+    const reader = await createReaderAccount(
+      {
+        name: "Usuario Lector",
+        email: "lector-spec20@igp.local",
+        password: "ClaveSegura123!",
+      },
+      database,
+    );
+
+    await assert.rejects(
+      () =>
+        updateProfileName(
+          reader.id,
+          {
+            name: "Usuario Lector",
+            contactPhone: "+57 300 123 4567",
+            contactCountry: "Colombia",
+            acceptContactPrivacy: false,
+          },
+          database,
+        ),
+      /privacidad/,
+    );
+
+    const withContact = await updateProfileName(
+      reader.id,
+      {
+        name: "Usuario Lector Actualizado",
+        contactPhone: "+57 300 123 4567",
+        contactCountry: "Colombia",
+        acceptContactPrivacy: true,
+      },
+      database,
+    );
+    assert.equal(withContact?.contactPhone, "+57 300 123 4567");
+    assert.equal(withContact?.contactCountry, "Colombia");
+    assert.ok(withContact?.contactConsentAt);
+
+    const edited = await adminUpdateUser(
+      reader.id,
+      {
+        name: "Editor Promovido",
+        email: "editor-spec20@igp.local",
+        role: "editor",
+        contactPhone: "+591 61794084",
+        contactCountry: "Bolivia",
+      },
+      admin.id,
+      database,
+    );
+    assert.equal(edited?.role, "editor");
+    assert.equal(edited?.email, "editor-spec20@igp.local");
+
+    await assert.rejects(
+      () => adminDeleteUser(admin.id, admin.id, database),
+      /propia cuenta/,
+    );
+
+    const deleted = await adminDeleteUser(reader.id, admin.id, database);
+    assert.equal(deleted, true);
+    assert.equal(await findUserById(reader.id, database), null);
+  } finally {
+    database.close();
+  }
 });
 
 test("registra auditoría en creación/edición/cambio de estado y solo expone publicados", async () => {
