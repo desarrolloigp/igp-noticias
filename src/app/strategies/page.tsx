@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { DemoNotice } from "@/components/DemoNotice";
 import { StrategyCard } from "@/components/StrategyCard";
+import { TelegramChannelBanner } from "@/components/TelegramChannelBanner";
 import { demoStrategy } from "@/data/demo-content";
 import { listPublishedArticles } from "@/lib/articles";
 
@@ -23,6 +24,9 @@ export default async function StrategiesPage() {
         Fichas estructuradas con activo, zona de entrada, objetivo y gestión de
         riesgo. Contenido informativo; no constituye una orden de operación.
       </p>
+      <div style={{ marginBlock: "1.75rem 2rem" }}>
+        <TelegramChannelBanner />
+      </div>
       {publishedStrategies.length > 0 ? (
         <div className="card-grid content-list">
           {publishedStrategies.map((strategy) => (

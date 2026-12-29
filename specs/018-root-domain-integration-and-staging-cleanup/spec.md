@@ -1,5 +1,5 @@
 # 018 — Integración en dominio principal y reorganización de staging
-Estado: aprobada / pendiente de respaldo local (Fase B del plan 2026-12-26).
+Estado: aprobada / lista para corte a producción (Fase B del plan 2026-12-26).
 
 ## Objetivo
 Integrar IGP Noticias en `igpsoluciones.com` (`/news`) manteniendo la navegación y plantilla del dominio principal, consolidar `noticias.igpsoluciones.com` como staging y retirar `staging-noticias.igpsoluciones.com`.
@@ -18,6 +18,6 @@ Integrar IGP Noticias en `igpsoluciones.com` (`/news`) manteniendo la navegació
 ## Aceptación
 - [x] Auditoría solo lectura de `igpsoluciones.com` (TLS, DNS, estructura `/public_html`) completada.
 - [x] Filtro `"Educación"` y retiro de etiquetas demo verificados en local.
-- [ ] Respaldo local completo de `/public_html` de `igpsoluciones.com` guardado.
+- [x] Respaldo local completo de `/public_html` de `igpsoluciones.com` guardado (`backup-pagina-igp/`).
 - [ ] Integración `/news` + Agent-Ready validada en `noticias.igpsoluciones.com` y publicada en `igpsoluciones.com`.
 - [ ] `staging-noticias.igpsoluciones.com`, sus DNS y `u202082421_igpstg` retirados tras validar producción.

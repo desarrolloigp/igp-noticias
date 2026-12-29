@@ -70,6 +70,7 @@ const emptyArticle: ManagedArticleInput = {
   targetZone: null,
   riskManagement: null,
   scheduledFor: null,
+  showTelegramCta: false,
 };
 
 function formatDateTime(value: string): string {
@@ -167,6 +168,7 @@ export function ArticleManager({
       targetZone: article.targetZone,
       riskManagement: article.riskManagement,
       scheduledFor: article.scheduledFor,
+      showTelegramCta: article.showTelegramCta,
     });
     setEditingId(article.id);
     setEditingFromStatus(article.status);
@@ -443,6 +445,21 @@ export function ArticleManager({
               </label>
             </>
           )}
+          <label className="checkbox-field">
+            <input
+              checked={draft.showTelegramCta}
+              onChange={(event) =>
+                updateDraft("showTelegramCta", event.currentTarget.checked)
+              }
+              type="checkbox"
+            />
+            <span>
+              <strong>Mostrar botón de canal de Telegram en este artículo</strong>
+              <small className="field-hint">
+                Opcional: muestra el botón para unirse al canal de noticias en tiempo real al final de la lectura.
+              </small>
+            </span>
+          </label>
           <div className="rich-editor-field">
             <span className="field-label">Cuerpo y contexto editorial</span>
             <RichTextEditor

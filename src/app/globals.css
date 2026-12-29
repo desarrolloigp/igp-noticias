@@ -3470,3 +3470,48 @@ body {
     transition: none;
   }
 }
+
+.article-form label.checkbox-field {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0.85rem;
+  background: rgba(255, 255, 255, 0.02);
+  cursor: pointer;
+}
+
+.article-form label.checkbox-field input[type="checkbox"] {
+  width: 1.15rem;
+  height: 1.15rem;
+  min-height: 1.15rem;
+  margin-top: 0.2rem;
+  padding: 0;
+  accent-color: #d4af37;
+  flex-shrink: 0;
+}
+
+.article-form label.checkbox-field > span {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.telegram-cta-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  margin-top: 1.75rem;
+  padding: 1.35rem 1.5rem;
+  border-radius: 1.25rem;
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  background:
+    linear-gradient(135deg, rgba(111, 246, 225, 0.06), rgba(212, 175, 55, 0.06)),
+    rgba(9, 9, 11, 0.72);
+}
+
+.telegram-cta-copy {
+  max-width: 42ch;
+}

@@ -1,5 +1,5 @@
 # 017 — Verificación de correo y recuperación de contraseña
-Estado: aprobada / en implementación (Fase A del plan 2026-12-26).
+Estado: completa (Fase A del plan 2026-12-26).
 
 ## Objetivo
 Habilitar confirmación obligatoria por correo para cuentas nuevas, recuperación de contraseña segura vía SMTP y mejoras de UX/consentimiento legal en autenticación.
@@ -17,6 +17,6 @@ Habilitar confirmación obligatoria por correo para cuentas nuevas, recuperació
 
 ## Aceptación
 - [x] Toggle de contraseña y consentimiento legal funcionando en `/login/` y `/register/`.
-- [ ] Migración `003-email-auth.sql` y soporte SQLite/MySQL con pruebas automatizadas.
-- [ ] Registro envía enlace de confirmación y bloquea login hasta verificar correo.
-- [ ] Recuperación de contraseña funciona end-to-end con SMTP en Hostinger.
+- [x] Migración `003-email-auth.sql` y soporte SQLite/MySQL con pruebas automatizadas.
+- [x] Registro envía enlace de confirmación y bloquea login hasta verificar correo.
+- [x] Recuperación de contraseña funciona end-to-end con SMTP en Hostinger.

@@ -103,6 +103,7 @@ test("registra auditoría en creación/edición/cambio de estado y solo expone p
     );
 
     assert.equal(strategyDraft.status, "draft");
+    assert.equal(strategyDraft.showTelegramCta, false);
     assert.equal((await listPublishedArticles("strategy", database)).length, 0);
     assert.equal(
       await findPublishedArticleBySlug(strategyDraft.slug, "strategy", database),
@@ -123,6 +124,7 @@ test("registra auditoría en creación/edición/cambio de estado y solo expone p
         entryZone: "Soporte 580-585",
         targetZone: "Resistencia 605",
         riskManagement: "Invalidación debajo de 574; no es recomendación.",
+        showTelegramCta: true,
       },
       admin.id,
       database,
@@ -130,6 +132,7 @@ test("registra auditoría en creación/edición/cambio de estado y solo expone p
 
     assert.ok(publishedStrategy);
     assert.equal(publishedStrategy.status, "published");
+    assert.equal(publishedStrategy.showTelegramCta, true);
     assert.ok(publishedStrategy.publishedAt);
     assert.equal(publishedStrategy.approvedByName, "Admin Editorial");
     assert.ok(!publishedStrategy.slug.startsWith("borrador-"));

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DemoNotice } from "@/components/DemoNotice";
 import { RichArticleBody } from "@/components/RichArticleBody";
+import { TelegramChannelBanner } from "@/components/TelegramChannelBanner";
 import { demoStrategy } from "@/data/demo-content";
 import { ARTICLE_STATUS_LABELS } from "@/domain/managed-article";
 import { hasPermission } from "@/domain/permissions";
@@ -78,6 +79,7 @@ export default async function StrategyDetailPage({
             Ficha estrictamente informativa. No constituye asesoría financiera,
             señal de operación ni promesa de rentabilidad.
           </p>
+          {publishedStrategy.showTelegramCta && <TelegramChannelBanner />}
         </div>
       </article>
     );
@@ -170,6 +172,7 @@ export default async function StrategyDetailPage({
         </dl>
         <h2>Contexto editorial</h2>
         <RichArticleBody body={previewStrategy.body} />
+        {previewStrategy.showTelegramCta && <TelegramChannelBanner />}
       </div>
     </article>
   );

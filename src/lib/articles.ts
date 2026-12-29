@@ -35,6 +35,10 @@ const articleRowSchema = z.object({
   published_at: z.number().nullable().default(null),
   approved_by: z.string().nullable().default(null),
   approved_by_name: z.string().nullable().default(null),
+  show_telegram_cta: z
+    .union([z.number(), z.boolean()])
+    .default(0)
+    .transform((value) => Boolean(value)),
   created_by: z.string().nullable(),
   updated_by: z.string().nullable(),
   created_at: z.number(),
@@ -90,6 +94,7 @@ function toManagedArticle(row: unknown): ManagedArticle {
       ? new Date(article.published_at).toISOString()
       : null,
     approvedByName: article.approved_by_name,
+    showTelegramCta: article.show_telegram_cta,
     authorName: article.author_name,
     authorEmail: article.author_email,
     createdAt: new Date(article.created_at).toISOString(),
@@ -276,8 +281,9 @@ export async function createManagedArticle(
     `INSERT INTO articles
        (id, slug, title, summary, body, category, content_type, status, asset,
         source_attribution, entry_zone, target_zone, risk_management,
-        scheduled_for, published_at, approved_by, created_by, updated_by, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        scheduled_for, published_at, approved_by, show_telegram_cta,
+        created_by, updated_by, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     id,
     slug,
     input.title,
@@ -294,6 +300,7 @@ export async function createManagedArticle(
     scheduledForMs,
     publishedAtMs,
     approvedBy,
+    input.showTelegramCta ? 1 : 0,
     userId,
     userId,
     now,
@@ -370,6 +377,7 @@ export async function updateManagedArticle(
          entry_zone = ?, target_zone = ?, risk_management = ?,
          scheduled_for = ?, published_at = ?,
          approved_by = COALESCE(?, approved_by),
+         show_telegram_cta = ?,
          updated_by = ?, updated_at = ?
      WHERE id = ?`,
     slug,
@@ -387,6 +395,7 @@ export async function updateManagedArticle(
     scheduledForMs,
     publishedAtMs,
     approvedBy,
+    input.showTelegramCta ? 1 : 0,
     userId,
     now,
     id,

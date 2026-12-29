@@ -17,10 +17,11 @@ Consulta la spec que corresponde al alcance pedido; no asumas que una spec imple
 | 011 | [CMS de noticias y estrategias](011-editorial-cms/) | Aprobada / en implementación | Modelos editoriales, estados, revisión humana, medios y auditoría mínima. |
 | 012 | [Agendamiento y publicación](012-scheduled-publishing/) | Propuesta pendiente | Cron/worker según capacidades comprobadas, zona horaria, idempotencia y reintentos. |
 | 013 | [SEO y Agent-Ready Web](013-seo-discovery/) | Implementada en local | Metadatos, sitemap, robots (`Content-Signal`), JSON-LD, `llms.txt`, WebMCP y server-card. |
-| 014 | [Avisos a Telegram](014-telegram-notifications/) | Aprobada (Fase C — al último) | Flujo n8n/Telegram sin `"break flow detected"` y banner de canal; ejecutar al final. |
+| 014 | [Canal Telegram (IGP Noticias · En Vivo)](014-telegram-notifications/) | Implementada en local / n8n externo activo | Acceso global y botón opcional por artículo (`show_telegram_cta`); flujo n8n operado externamente por IGP; pendiente despliegue de `NEXT_PUBLIC_TELEGRAM_CHANNEL_URL`. |
 | 015 | [CTA contextual de WhatsApp](015-whatsapp-cta/) | Propuesta pendiente | Enlace prellenado; sin envío automático ni número no aprobado. |
 | 016 | [Operación y Go-Live](016-operations-go-live/) | Propuesta pendiente | Monitoreo, restauración, rollback, capacitación y aceptación de lanzamiento. |
-| 017 | [Verificación de correo y recuperación](017-email-auth-verification-recovery/) | Aprobada / en progreso (Fase A) | Toggle de contraseña, consentimiento legal, verificación SMTP y recuperación de contraseña. |
-| 018 | [Integración dominio raíz y staging](018-root-domain-integration-and-staging-cleanup/) | Aprobada / pendiente respaldo (Fase B) | Respaldo e integración `/news` en `igpsoluciones.com`, `"Educación"`, `noticias` como staging y retiro de `staging-noticias`. |
+| 017 | [Verificación de correo y recuperación](017-email-auth-verification-recovery/) | Completa | Toggle de contraseña, consentimiento legal, verificación SMTP y recuperación de contraseña. |
+| 018 | [Integración dominio raíz y staging](018-root-domain-integration-and-staging-cleanup/) | Aprobada / pendiente aprobación Wilver (Fase B) | Respaldo e integración `/news` en `igpsoluciones.com`, `"Educación"`, `noticias` como staging y retiro de `staging-noticias`. |
+| 019 | [Gobernanza SDD estricta y multi-agente](019-sdd-multiagent-governance/) | Completa / vigente | 3 gates obligatorios (`spec`→`plan`→`tasks`), 8 roles acoplados (6 SDD + `@editorial`/`@ingestion`), local-first y tabla de transparencia. |
 
 Cada spec enlaza sus requisitos/diseños complementarios. Para capacidades nuevas, crea carpeta con el siguiente ID, `spec.md`, `plan.md`, `tasks.md` y entrada en este índice; actualiza spec/tareas antes de cambiar una capacidad existente.

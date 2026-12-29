@@ -72,7 +72,7 @@ export default async function NewsDetailPage({
             Contenido informativo. No constituye asesoría financiera,
             recomendación de inversión ni garantía de rentabilidad.
           </p>
-          <TelegramChannelBanner />
+          {publishedArticle.showTelegramCta && <TelegramChannelBanner />}
         </div>
       </article>
     );
@@ -167,6 +167,7 @@ export default async function NewsDetailPage({
             <dd>{article.sourceAttribution ?? "Sin atribución registrada"}</dd>
           </div>
         </dl>
+        {article.showTelegramCta && <TelegramChannelBanner />}
       </div>
     </article>
   );

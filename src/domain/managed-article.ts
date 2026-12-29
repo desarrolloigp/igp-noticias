@@ -77,6 +77,7 @@ export const managedArticleInputSchema = z
     targetZone: optionalShortText,
     riskManagement: optionalLongText,
     scheduledFor: optionalIsoDate,
+    showTelegramCta: z.boolean().default(false),
   })
   .strict();
 
@@ -97,6 +98,7 @@ export const managedArticleSchema = z.object({
   scheduledFor: z.string().datetime().nullable(),
   publishedAt: z.string().datetime().nullable(),
   approvedByName: z.string().nullable(),
+  showTelegramCta: z.boolean(),
   authorName: z.string().nullable(),
   authorEmail: z.string().email().nullable(),
   createdAt: z.string().datetime(),

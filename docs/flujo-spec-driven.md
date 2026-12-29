@@ -2,15 +2,13 @@
 
 Este flujo aplica a OpenCode, Claude, Codex y GitHub Copilot. `AGENTS.md` contiene la política normativa; esta guía describe cómo aplicarla a cada cambio.
 
-## Antes de implementar
+## Antes de implementar (3 Gates obligatorios)
 
-1. Lee `AGENTS.md`, `specs/README.md` y la documentación relacionada.
-2. Busca una spec existente que cubra exactamente la petición. Si existe, actualízala; si es una capacidad independiente, crea una carpeta numerada `specs/<id>-<nombre>/`.
-3. Registra el problema, alcance, exclusiones, requisitos, restricciones y criterios de aceptación verificables en `spec.md`.
-4. Define el enfoque técnico y riesgos en `plan.md`; divide el trabajo en tareas acotadas con responsable y estado en `tasks.md`. Registra dependencias solo cuando sean reales.
-5. Si faltan decisiones importantes o se propone cambiar el alcance, UX, arquitectura, permisos, seguridad, datos o integraciones, informa al usuario y espera su decisión antes de continuar con esa parte.
-
-Para una corrección pequeña dentro de una capacidad existente, basta con añadir el criterio y la tarea a su spec actual; no abras una spec nueva si no aporta separación útil.
+1. Lee `AGENTS.md`, `specs/README.md`, `docs/gobernanza-sdd-agentes.md` y la spec pertinente.
+2. **Gate 1 (`spec.md`):** fija propósito, requisitos, restricciones y DoD; detente hasta aprobación explícita (`APPROVED`).
+3. **Gate 2 (`plan.md`):** fija arquitectura, contratos, riesgos y asignación de agentes; detente hasta aprobación explícita (`APPROVED`).
+4. **Gate 3 (`tasks.md`):** divide en tareas atómicas (`T-01`, `T-02`, …) por fase y agente; detente hasta aprobación explícita (`APPROVED`) antes de editar código.
+5. Para correcciones pequeñas en una capacidad existente, actualiza su spec/tareas sin abrir una spec innecesaria.
 
 ## Durante la implementación
 
@@ -28,18 +26,14 @@ Para una corrección pequeña dentro de una capacidad existente, basta con añad
 
 ## Explicación al entregar una spec
 
-Al cerrar o entregar una spec, acompaña los enlaces a la documentación con un resumen en lenguaje claro que indique:
+Al cerrar o entregar una spec, incluye siempre:
 
-1. Qué comportamientos o requisitos quedaron implementados y cómo se reflejan en el producto.
-2. Qué cambios principales se hicieron y el propósito de los archivos o áreas afectados.
-3. Qué validaciones se ejecutaron y sus resultados.
-4. Qué criterios siguen pendientes, limitaciones existen o aspectos quedaron fuera de alcance.
-
-Si la spec queda parcial, indica el estado real y el trabajo pendiente; no la presentes como completada. El resumen debe ser comprensible sin tener que abrir la spec ni leer logs.
+1. Enlaces a `spec.md`, `plan.md` y `tasks.md` actualizados.
+2. Resumen claro y verificable: requisitos implementados, cambios principales, validaciones ejecutadas, URL local de prueba (`http://127.0.0.1:4173`) y pendientes/exclusiones.
+3. Tabla obligatoria de transparencia (`| Agente | Rol | Trabajo / Entregables Realizados | Skills / Estándares Utilizados |`), reportando solo agentes y skills reales.
+4. Próximo paso sugerido (iterar en local o nueva Spec para BD/despliegue).
 
 ## Referencias actuales
 
-- Índice y estado: `specs/README.md`.
-- Política compartida: `AGENTS.md`.
-- POC de autenticación y borradores: `specs/002-auth-cms-poc/`.
-- Registro del proceso Spec-Driven: `specs/003-spec-driven-workflow/`.
+- Índice: `specs/README.md` · Política: `AGENTS.md` · Gobernanza SDD/agentes: `docs/gobernanza-sdd-agentes.md`.
+- Proceso Spec-Driven: `specs/003-spec-driven-workflow/` y `specs/019-sdd-multiagent-governance/`.

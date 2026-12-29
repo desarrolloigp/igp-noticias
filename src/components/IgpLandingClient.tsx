@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import { TelegramChannelBanner } from "@/components/TelegramChannelBanner";
 
 const WHATSAPP_BASE = "https://wa.me/59161794084";
 const WHATSAPP_DEFAULT =
@@ -376,6 +377,10 @@ export function IgpLandingClient() {
                 ))}
               </div>
             </div>
+          </div>
+
+          <div style={{ marginTop: "3rem" }}>
+            <TelegramChannelBanner />
           </div>
         </div>
       </section>

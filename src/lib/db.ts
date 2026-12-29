@@ -94,6 +94,7 @@ const schema = `
     scheduled_for INTEGER,
     published_at INTEGER,
     approved_by TEXT REFERENCES users(id) ON DELETE SET NULL,
+    show_telegram_cta INTEGER NOT NULL DEFAULT 0,
     created_by TEXT REFERENCES users(id) ON DELETE SET NULL,
     updated_by TEXT REFERENCES users(id) ON DELETE SET NULL,
     created_at INTEGER NOT NULL,
@@ -274,6 +275,7 @@ export function createDatabase(databasePath: string): SqliteDatabase {
     ["scheduled_for", "ALTER TABLE articles ADD COLUMN scheduled_for INTEGER"],
     ["published_at", "ALTER TABLE articles ADD COLUMN published_at INTEGER"],
     ["approved_by", "ALTER TABLE articles ADD COLUMN approved_by TEXT REFERENCES users(id) ON DELETE SET NULL"],
+    ["show_telegram_cta", "ALTER TABLE articles ADD COLUMN show_telegram_cta INTEGER NOT NULL DEFAULT 0"],
   ];
   for (const [colName, sql] of articleMigrations) {
     if (!existingArticleCols.has(colName)) {

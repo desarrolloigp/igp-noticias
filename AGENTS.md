@@ -21,17 +21,18 @@ Fuente común para OpenCode, Claude, Codex y GitHub Copilot. Antes de cambiar c�
 - No evadir controles ni republicar mensajes sin derechos.
 ## Spec-Driven y validación
 - Mantén contratos en `src/domain/`; evita lógica duplicada en agentes/docs. `002-auth-cms-poc` define contratos locales y `009-production-auth-cms` la extensión en producción.
-- Antes de implementar, spec debe fijar alcance, criterios y restricciones; actualizar plan/tareas y registrar specs nuevas en el índice.
+- Antes de implementar, aplica los 3 gates obligatorios con aprobación explícita (`spec.md` → `plan.md` → `tasks.md` marcados `APPROVED`) y registra specs nuevas en `specs/README.md`.
+- Regla local-first: valida 100 % en local (`http://127.0.0.1:4173`) antes de cualquier despliegue o provisión de BD productiva bajo Spec aprobada.
 - Mantén estados/dependencias reales; cerrar tareas solo tras verificar criterios. Actualiza documentación afectada en la misma tarea.
 - Pide autorización antes de cambios importantes de UX, alcance, arquitectura, permisos, seguridad/datos, costos o efectos externos no autorizados.
 - No envíes reportes ni telemetría fuera del entorno sin autorización explícita.
-- Al entregar, resume cambios, documentación, pruebas y pendientes. Para cada spec, explica requisitos implementados, propósito, validaciones y criterios fuera de alcance.
+- Al entregar, incluye enlaces a `spec.md`/`plan.md`/`tasks.md`, resumen técnico verificable, tabla obligatoria de transparencia (`Agente | Rol | Trabajo / Entregables Realizados | Skills / Estándares Utilizados`) sin inventar y próximo paso.
 - Cada Markdown propio del proyecto: máximo 50 líneas; dividir documentos largos y ejecutar `npm run docs:check`.
 - Framework: consulta guías Next.js 16.5.3 en `node_modules/next/dist/docs/`.
 - Runtime Node.js 24. Ejecuta `npm run typecheck`, `npm test` y `npm run build` en cambios de app.
 - `npm run dev` escucha en `http://127.0.0.1:4173`; `npm run preview` requiere build y usa Next.js.
 - No marques staging, remoto o integraciones como completos sin comprobarlos y recibir autorización.
-- Flujo: `docs/flujo-spec-driven.md`; política: `specs/003-spec-driven-workflow/`.
+- Flujo: `docs/flujo-spec-driven.md` y `docs/gobernanza-sdd-agentes.md`; políticas: `specs/003-spec-driven-workflow/` y `specs/019-sdd-multiagent-governance/`.
 ## Herramientas y agentes
-- OpenCode carga `.opencode/agents/`; otros asistentes usan esta fuente y su perfil, sin reglas divergentes.
-- Coordinador no implementa ni autoriza cambios externos; QA y AppSec son de solo lectura.
+- OpenCode carga `.opencode/agents/` (8 roles: `@architect-sdd`/`@coordinator`, `@backend`, `@frontend`, `@devops`, `@appsec`, `@reviewer-qa`, `@editorial`, `@ingestion`); otros asistentes usan esta fuente sin reglas divergentes.
+- Coordinador no implementa ni autoriza cambios externos; `@appsec` y `@reviewer-qa` son de solo lectura.
