@@ -7,7 +7,7 @@
 - [x] Validar en `noticias.igpsoluciones.com` (staging): plantilla, menú, animaciones y SMTP (Spec 017).
 - [x] Retirar `staging-noticias.igpsoluciones.com`, sus registros DNS y `u202082421_igpstg`.
 - [x] Verificar compatibilidad del modelo de datos (`u202082421_fpVR3`) para acoplamiento a `igpsoluciones.com`.
-- [ ] Publicar app unificada en `igpsoluciones.com` y verificar HTTP/TLS + 14 puntos Agent-Ready (pendiente aprobación de Wilver).
+- [x] Publicar app unificada en `igpsoluciones.com` (`01a2c466-6288-7014-854b-ffd59a237e30`, backup previo `4ebb3ab6da41dbe914a95b45a8bb9a86`).
 
 ## Estado
-`staging-noticias` y `u202082421_igpstg` retirados; modelo de datos verificado (2026-12-27). En espera de aprobación de Wilver para ejecutar el corte final a `igpsoluciones.com`.
+Completa (2026-12-29). `igpsoluciones.com` opera la app unificada Node.js 24 con `u202082421_fpVR3`, SMTP y Agent-Ready; `noticias.igpsoluciones.com` sigue activo para pruebas y `u202082421_igp_soluciones` intacta.

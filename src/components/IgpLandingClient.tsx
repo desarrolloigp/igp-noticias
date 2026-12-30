@@ -94,7 +94,7 @@ export function IgpLandingClient() {
     let active = true;
     const loadQuotes = async () => {
       try {
-        const res = await fetch("/api/market-quotes", { cache: "no-store" });
+        const res = await fetch("/api/market-quotes/", { cache: "no-store" });
         if (!res.ok) return;
         const data = (await res.json()) as { quotes?: QuoteView[] };
         if (active && Array.isArray(data.quotes) && data.quotes.length > 0) {
